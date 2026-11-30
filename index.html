@@ -1,0 +1,2605 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEBGIS DESA GIRIREJO</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            overflow: hidden;
+            background: #f4f6f1;
+        }
+
+        /* HALAMAN PEMBUKA */
+        #welcomeScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background:
+                linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.58)),
+                url("picture/pinus.png") center center / cover no-repeat;
+        }
+
+        .welcome-content {
+            width: 90%;
+            max-width: 850px;
+            color: white;
+            padding: 35px 20px;
+        }
+
+        .welcome-label {
+            display: inline-block;
+            padding: 9px 22px;
+            border: 1px solid rgba(255,255,255,.75);
+            border-radius: 30px;
+            font-size: 13px;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,.12);
+        }
+
+        .welcome-content h1 {
+            font-size: clamp(35px,6vw,65px);
+            font-weight: 800;
+            letter-spacing: 3px;
+            line-height: 1.15;
+            text-shadow: 2px 3px 8px rgba(0,0,0,.6);
+            margin-bottom: 15px;
+        }
+
+        .welcome-content h2 {
+            font-size: clamp(17px,3vw,25px);
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin-bottom: 22px;
+        }
+
+        .welcome-content p {
+            font-size: 15px;
+            line-height: 1.8;
+            max-width: 650px;
+            margin: 0 auto 35px;
+            color: #eee;
+        }
+
+        #enterButton {
+            border: 2px solid white;
+            background: #315b38;
+            color: white;
+            padding: 15px 38px;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        #enterButton:hover {
+            background: white;
+            color: #315b38;
+            transform: translateY(-3px);
+        }
+
+        .welcome-footer {
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            right: 0;
+            color: rgba(255,255,255,.8);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        #welcomeScreen.hide {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .8s ease, visibility .8s;
+        }
+
+        /* HEADER */
+        header {
+            height: 65px;
+            background: #285438;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px;
+            position: relative;
+            z-index: 500;
+            box-shadow: 0 2px 8px rgba(0,0,0,.2);
+        }
+
+        .header-title {
+            font-size: 19px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            margin-top: 4px;
+            color: #d7e8d8;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 12px;
+            color: #e4eee5;
+        }
+
+        .profile-button {
+            background: #f0c66b;
+            color: #28442f;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .profile-button:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        /* LAYOUT */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 65px);
+        }
+
+        /* SIDEBAR */
+        #sidebar {
+            width: 310px;
+            min-width: 270px;
+            background: #fff;
+            overflow-y: auto;
+            padding: 17px;
+            box-shadow: 2px 0 8px rgba(0,0,0,.12);
+            z-index: 400;
+        }
+
+        .panel {
+            margin-bottom: 19px;
+        }
+
+        .panel-title {
+            color: #285438;
+            font-size: 15px;
+            font-weight: bold;
+            padding-bottom: 9px;
+            border-bottom: 2px solid #dce8dc;
+            margin-bottom: 12px;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 11px 0;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .layer-item input {
+            accent-color: #315b38;
+            width: 15px;
+            height: 15px;
+        }
+
+        .opacity-label {
+            font-size: 12px;
+            color: #666;
+            margin: 8px 0 4px;
+        }
+
+        .opacity-control {
+            width: 100%;
+            accent-color: #315b38;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: white;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 12px;
+            margin: 8px 0;
+            color: #444;
+        }
+
+        .legend-color {
+            width: 19px;
+            height: 15px;
+            border: 1px solid #777;
+            flex-shrink: 0;
+        }
+
+        /* LEGENDA FASILITAS */
+        .facility-legend-icon {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 17px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,.2);
+        }
+
+        /* IKON TITIK PADA PETA */
+        .facility-marker {
+            width: 36px;
+            height: 36px;
+            border: 3px solid white;
+            border-radius: 50% 50% 50% 4px;
+            transform: rotate(-45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 7px rgba(0,0,0,.4);
+        }
+
+        .facility-marker span {
+            transform: rotate(45deg);
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .search-button {
+            width: 100%;
+            background: #315b38;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: #1f4229;
+        }
+
+        .sidebar-footer {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            padding-top: 12px;
+            margin-top: 20px;
+        }
+
+        /* PETA */
+        #map {
+            flex: 1;
+            height: 100%;
+            background: #e7e9e5;
+        }
+
+        .leaflet-popup-content {
+            font-size: 13px;
+            line-height: 1.6;
+            min-width: 230px;
+            max-width: 340px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* POPUP */
+        .popup-main-title {
+            color: #285438;
+            font-size: 16px;
+            font-weight: bold;
+            padding-bottom: 9px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #dce8dc;
+        }
+
+        .popup-layer-title {
+            background: #eaf2e9;
+            color: #285438;
+            padding: 8px 10px;
+            margin: 12px 0 7px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .popup-feature-title {
+            color: #555;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 7px 0;
+        }
+
+        .popup-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            table-layout: fixed;
+        }
+
+        .popup-table td {
+            padding: 6px 5px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .popup-table td:first-child {
+            width: 42%;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .popup-loading {
+            color: #666;
+            font-size: 12px;
+            padding: 8px 0;
+        }
+
+        .popup-empty {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 8px 0;
+        }
+
+        .popup-error {
+            color: #a33;
+            background: #fff0f0;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .popup-coordinate {
+            color: #777;
+            font-size: 10px;
+            margin-top: 10px;
+            padding-top: 7px;
+            border-top: 1px solid #eee;
+        }
+
+
+        /* TAB SIDEBAR DAN ALAT PENGUKURAN */
+        .sidebar-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin: -2px -2px 17px;
+            position: sticky;
+            top: -17px;
+            z-index: 20;
+            padding: 8px 2px;
+            background: #fff;
+            border-bottom: 1px solid #e2e8e1;
+        }
+        .sidebar-tab {
+            border: 0;
+            background: #f0f3ef;
+            color: #536257;
+            padding: 10px 5px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .sidebar-tab.active { background: #285438; color: #fff; }
+        .tool-panel { display: none; }
+        .tool-panel.active { display: block; }
+        .tool-description { color:#666; font-size:12px; line-height:1.6; margin-bottom:12px; }
+        .draw-tool-button {
+            width:100%; border:1px solid #d5dfd4; background:#f7faf6; color:#285438;
+            border-radius:5px; padding:11px 10px; margin:5px 0; text-align:left;
+            font-weight:bold; font-size:13px; cursor:pointer;
+        }
+        .draw-tool-button:hover { background:#eaf2e9; border-color:#8eaa90; }
+        .draw-tool-button.danger { color:#a33; background:#fff7f6; border-color:#eed2cf; }
+        .measurement-box { background:#f1f6f0; border-left:4px solid #477b50; padding:12px; border-radius:5px; margin-top:12px; }
+        .measurement-row { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid #dfe8dd; font-size:12px; }
+        .measurement-row:last-child { border-bottom:0; }
+        .measurement-row span { color:#647064; }
+        .measurement-row strong { color:#285438; text-align:right; }
+        .draw-hint { font-size:11px; color:#777; line-height:1.5; margin-top:10px; }
+
+        /* =====================================
+           PANEL PROFIL WILAYAH
+        ===================================== */
+
+        #profileOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: rgba(0,0,0,.65);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #profileOverlay.show {
+            display: flex;
+        }
+
+        .profile-container {
+            width: 100%;
+            max-width: 1100px;
+            height: 92vh;
+            background: #f5f7f3;
+            border-radius: 10px;
+            overflow-y: auto;
+            box-shadow: 0 10px 35px rgba(0,0,0,.35);
+        }
+
+        .profile-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #285438;
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-header h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .profile-header p {
+            font-size: 12px;
+            color: #dce9dd;
+        }
+
+        .profile-close {
+            background: white;
+            color: #285438;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .profile-content {
+            padding: 25px;
+        }
+
+        .profile-intro {
+            background: linear-gradient(120deg, #285438, #477b50);
+            color: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .profile-intro h3 {
+            font-size: 25px;
+            margin-bottom: 9px;
+        }
+
+        .profile-intro p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #edf5ed;
+        }
+
+        .profile-section {
+            background: white;
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        .profile-section-title {
+            color: #285438;
+            font-size: 18px;
+            font-weight: bold;
+            padding-bottom: 12px;
+            margin-bottom: 17px;
+            border-bottom: 2px solid #e0e9df;
+        }
+
+        .profile-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+        }
+
+        .profile-info-card {
+            background: #f1f6f0;
+            border-left: 4px solid #477b50;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .profile-info-card span {
+            display: block;
+            color: #777;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .profile-info-card strong {
+            color: #285438;
+            font-size: 15px;
+        }
+
+        .population-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .population-card {
+            border-radius: 7px;
+            padding: 17px;
+            color: white;
+        }
+
+        .population-card.male {
+            background: #347bb8;
+        }
+
+        .population-card.female {
+            background: #d76583;
+        }
+
+        .population-card.total {
+            background: #39734a;
+        }
+
+        .population-card span {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 9px;
+            opacity: .95;
+        }
+
+        .population-card strong {
+            font-size: 25px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 340px;
+        }
+
+        .chart-note {
+            font-size: 11px;
+            color: #777;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        /* PIRAMIDA PENDUDUK */
+        .pyramid-legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .pyramid-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pyramid-legend-color {
+            width: 17px;
+            height: 13px;
+            border-radius: 3px;
+        }
+
+        .pyramid-head {
+            display: grid;
+            grid-template-columns: 1fr 90px 1fr;
+            gap: 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .pyramid-head .male-label {
+            color: #347bb8;
+            text-align: right;
+        }
+
+        .pyramid-head .female-label {
+            color: #d76583;
+            text-align: left;
+        }
+
+        .pyramid-row {
+            display: grid;
+            grid-template-columns: 1fr 90px 1fr;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+            min-height: 23px;
+        }
+
+        .pyramid-left {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pyramid-right {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .pyramid-bar {
+            height: 19px;
+            min-width: 2px;
+            border-radius: 3px;
+        }
+
+        .pyramid-bar.male {
+            background: #347bb8;
+        }
+
+        .pyramid-bar.female {
+            background: #d76583;
+        }
+
+        .pyramid-value {
+            font-size: 11px;
+            color: #555;
+            min-width: 25px;
+        }
+
+        .pyramid-age {
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: #444;
+            background: #f0f3ef;
+            border-radius: 4px;
+            padding: 5px 2px;
+        }
+
+        .pyramid-total {
+            margin-top: 20px;
+            background: #f1f6f0;
+            padding: 14px;
+            border-radius: 5px;
+            text-align: center;
+            color: #285438;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .profile-footer {
+            text-align: center;
+            padding: 18px;
+            color: #777;
+            font-size: 11px;
+        }
+
+        @media (max-width: 700px) {
+            header {
+                padding: 0 12px;
+            }
+
+            .header-title {
+                font-size: 15px;
+            }
+
+            .header-right {
+                gap: 7px;
+            }
+
+            .header-right > span {
+                display: none;
+            }
+
+            .profile-button {
+                padding: 8px 9px;
+                font-size: 10px;
+            }
+
+            .main-container {
+                position: relative;
+            }
+
+            #sidebar {
+                width: 245px;
+                min-width: 245px;
+                padding: 12px;
+            }
+
+            .profile-content {
+                padding: 13px;
+            }
+
+            .profile-info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .population-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                height: 280px;
+            }
+
+            .pyramid-head,
+            .pyramid-row {
+                grid-template-columns: 1fr 65px 1fr;
+                gap: 4px;
+            }
+
+            .pyramid-value {
+                font-size: 10px;
+                min-width: 20px;
+            }
+
+            .pyramid-age {
+                font-size: 10px;
+            }
+
+            .pyramid-bar {
+                height: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #sidebar {
+                width: 190px;
+                min-width: 190px;
+                font-size: 11px;
+            }
+
+            .layer-item {
+                font-size: 11px;
+            }
+
+            #profileOverlay {
+                padding: 5px;
+            }
+
+            .profile-container {
+                height: 96vh;
+            }
+
+            .profile-header {
+                padding: 15px;
+            }
+
+            .profile-header h2 {
+                font-size: 17px;
+            }
+
+            .profile-info-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .profile-info-card {
+                padding: 10px;
+            }
+
+            .profile-info-card strong {
+                font-size: 12px;
+            }
+
+            .profile-section {
+                padding: 13px;
+            }
+
+            .profile-section-title {
+                font-size: 15px;
+            }
+        }
+
+        /* Handle titik saat menggambar polyline/polygon: ukuran kecil ala ArcGIS */
+        .leaflet-div-icon.leaflet-editing-icon {
+            width: 6px !important;
+            height: 6px !important;
+            margin-left: -3px !important;
+            margin-top: -3px !important;
+            border: 1px solid #ffffff !important;
+            border-radius: 1px !important;
+            background: #3388ff !important;
+            box-shadow: 0 0 1px rgba(0, 0, 0, 0.65) !important;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HALAMAN PEMBUKA -->
+    <div id="welcomeScreen">
+        <div class="welcome-content">
+            <div class="welcome-label">SISTEM INFORMASI GEOGRAFIS</div>
+
+            <h1>WEBGIS DESA GIRIREJO</h1>
+
+            <h2>Kecamatan Tegalrejo, Kabupaten Magelang</h2>
+
+            <p>
+                Sistem Informasi Geografis untuk menyajikan informasi
+                spasial wilayah Desa Girirejo, meliputi batas administrasi,
+                penggunaan lahan, zona nilai tanah, fasilitas umum,
+                pendidikan, kesehatan, dan informasi wilayah lainnya.
+            </p>
+
+            <button id="enterButton" onclick="enterWebGIS()">
+                MASUK KE WEBGIS &nbsp; →
+            </button>
+        </div>
+
+        <div class="welcome-footer">
+            DESA GIRIREJO • KABUPATEN MAGELANG • JAWA TENGAH
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div>
+            <div class="header-title">WEBGIS DESA GIRIREJO</div>
+            <div class="header-subtitle">
+                Kecamatan Tegalrejo, Kabupaten Magelang
+            </div>
+        </div>
+
+        <div class="header-right">
+            <span>SISTEM INFORMASI GEOGRAFIS DESA GIRIREJO</span>
+            <button class="profile-button" onclick="openProfile()">
+                PROFIL WILAYAH
+            </button>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-container">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar">
+
+            <div class="sidebar-tabs">
+                <button class="sidebar-tab active" data-tab="layer" onclick="showSidebarTab('layer', this)">◆ Layer</button>
+                <button class="sidebar-tab" data-tab="alat" onclick="showSidebarTab('alat', this)">⚒ Alat</button>
+            </div>
+
+            <div id="alatPanel" class="tool-panel">
+                <div class="panel">
+                    <div class="panel-title">Alat Pengukuran dan Menggambar</div>
+                    <p class="tool-description">Pilih alat, kemudian gambar langsung pada peta. Klik titik-titik untuk membuat bentuk dan klik dua kali untuk menyelesaikan garis atau poligon.</p>
+                    <button class="draw-tool-button" onclick="startDrawing('polyline')">／ &nbsp; Gambar Polyline</button>
+                    <button class="draw-tool-button" onclick="startDrawing('polygon')">⬠ &nbsp; Gambar Polygon</button>
+                    <button class="draw-tool-button" onclick="startDrawing('rectangle')">▭ &nbsp; Gambar Rectangle</button>
+                    <button class="draw-tool-button danger" onclick="clearDrawings()">✕ &nbsp; Hapus Semua Gambar</button>
+                    <div class="measurement-box">
+                        <div class="panel-title" style="border:0;margin:0;padding:0 0 5px;">Hasil Pengukuran</div>
+                        <div id="measurementResult" class="draw-hint">Belum ada objek yang digambar. Hasil panjang, luas, dan keliling akan muncul di sini.</div>
+                    </div>
+                    <p class="draw-hint">Catatan: hasil pengukuran dihitung dari geometri pada peta dan bersifat perkiraan. Untuk kebutuhan teknis/kadastral, gunakan data ukur dan sistem koordinat yang sesuai.</p>
+                </div>
+            </div>
+
+            <div id="layerPanel" class="tool-panel active">
+            <div class="panel">
+                <div class="panel-title">Peta Dasar</div>
+
+                <select id="basemapSelect">
+                    <option value="osm">OpenStreetMap</option>
+                    <option value="satellite">Citra Satelit</option>
+                    <option value="terrain">Terrain</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Kontrol Layer</div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="batas" checked>
+                    <label for="batas">Batas Administrasi Desa</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="tutupan" checked>
+                    <label for="tutupan">Tutupan Lahan</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="znt" checked>
+                    <label for="znt">Zona Nilai Tanah (ZNT)</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="kesehatan">
+                    <label for="kesehatan">Fasilitas Kesehatan</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="pendidikan">
+                    <label for="pendidikan">Fasilitas Pendidikan</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="pemerintahan">
+                    <label for="pemerintahan">Pemerintahan</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="pertahanan">
+                    <label for="pertahanan">Pertahanan dan Keamanan</label>
+                </div>
+
+                <div class="layer-item">
+                    <input type="checkbox" id="persil">
+                    <label for="persil">Peta Persil Girirejo</label>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Legenda Peta Persil</div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background:#2E8B57;border:2px solid #17613A;"></span>
+                    Bidang Terdaftar
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background:#F28C28;border:2px solid #B85C00;"></span>
+                    Belum Terdaftar
+                </div>
+            </div>
+
+            <!-- LEGENDA FASILITAS -->
+            <div class="panel">
+                <div class="panel-title">Legenda Fasilitas</div>
+
+                <div class="legend-item">
+                    <span class="facility-legend-icon" style="background:#DC4545;">🏥</span>
+                    Fasilitas Kesehatan
+                </div>
+
+                <div class="legend-item">
+                    <span class="facility-legend-icon" style="background:#2878D0;">🎓</span>
+                    Fasilitas Pendidikan
+                </div>
+
+                <div class="legend-item">
+                    <span class="facility-legend-icon" style="background:#269B65;">🏛️</span>
+                    Pemerintahan
+                </div>
+
+                <div class="legend-item">
+                    <span class="facility-legend-icon" style="background:#8B59B5;">🛡️</span>
+                    Pertahanan dan Keamanan
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Transparansi Layer</div>
+
+                <div class="opacity-label">Tutupan Lahan</div>
+                <input class="opacity-control" type="range"
+                       min="0" max="100" value="85"
+                       oninput="setOpacity('tutupan', this.value)">
+
+                <div class="opacity-label">Zona Nilai Tanah</div>
+                <input class="opacity-control" type="range"
+                       min="0" max="100" value="85"
+                       oninput="setOpacity('znt', this.value)">
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Legenda Tutupan Lahan</div>
+
+                <div class="legend-item"><span class="legend-color" style="background:#F21D20"></span>Jalan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#B7FF9B"></span>Kebun Campuran</div>
+                <div class="legend-item"><span class="legend-color" style="background:#49D500"></span>Permukaan/Lapangan Diperkeras</div>
+                <div class="legend-item"><span class="legend-color" style="background:#FFC5B7"></span>Bangunan Hunian</div>
+                <div class="legend-item"><span class="legend-color" style="background:#CECECE"></span>Pekarangan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#E8F5E2"></span>Sawah</div>
+                <div class="legend-item"><span class="legend-color" style="background:#66FFFF"></span>Sungai</div>
+                <div class="legend-item"><span class="legend-color" style="background:#FFFF80"></span>Tegalan/Ladang</div>
+                <div class="legend-item"><span class="legend-color" style="background:#FFAD83"></span>Bangunan Industri</div>
+                <div class="legend-item"><span class="legend-color" style="background:#E3AEBB"></span>Bangunan Kesehatan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#E4D2A5"></span>Bangunan Pendidikan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#F9C1D4"></span>Perdagangan dan Jasa</div>
+                <div class="legend-item"><span class="legend-color" style="background:#AAA1B9"></span>Bangunan Peribadatan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#C49A7D"></span>Bangunan Perkantoran</div>
+                <div class="legend-item"><span class="legend-color" style="background:#BDBD6D"></span>Pertahanan dan Keamanan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#E0D0A3"></span>Bangunan Utilitas</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Legenda Zona Nilai Tanah</div>
+
+                <div class="legend-item">
+                    <span class="legend-color" style="background:#65A765"></span>
+                    Nilai Rendah
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color" style="background:#E9C46A"></span>
+                    Nilai Menengah
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-color" style="background:#D9534F"></span>
+                    Nilai Tinggi / Lainnya
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Cari Koordinat</div>
+
+                <input type="text" id="coordinateInput"
+                       placeholder="Contoh: -7.455, 110.238">
+
+                <button class="search-button" onclick="searchCoordinate()">
+                    Cari Lokasi
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                WEBGIS DESA GIRIREJO<br>
+                Kabupaten Magelang
+            </div>
+            </div><!-- akhir layerPanel -->
+
+        </aside>
+
+        <!-- PETA -->
+        <div id="map"></div>
+
+    </div>
+
+    <!-- =====================================
+         PANEL PROFIL WILAYAH
+    ====================================== -->
+
+    <div id="profileOverlay" onclick="closeProfileOutside(event)">
+
+        <div class="profile-container">
+
+            <div class="profile-header">
+                <div>
+                    <h2>PROFIL WILAYAH DESA GIRIREJO</h2>
+                    <p>Kecamatan Tegalrejo, Kabupaten Magelang, Jawa Tengah</p>
+                </div>
+
+                <button class="profile-close" onclick="closeProfile()">×</button>
+            </div>
+
+            <div class="profile-content">
+
+                <div class="profile-intro">
+                    <h3>Desa Girirejo</h3>
+                    <p>
+                        Desa Girirejo merupakan salah satu desa yang berada
+                        di Kecamatan Tegalrejo, Kabupaten Magelang, Provinsi
+                        Jawa Tengah. Halaman ini menyajikan gambaran umum
+                        wilayah dan informasi kependudukan Desa Girirejo
+                        sebagai bagian dari Sistem Informasi Geografis Desa.
+                    </p>
+                </div>
+
+                <!-- IDENTITAS WILAYAH -->
+                <div class="profile-section">
+
+                    <div class="profile-section-title">
+                        Identitas Wilayah
+                    </div>
+
+                    <div class="profile-info-grid">
+
+                        <div class="profile-info-card">
+                            <span>Nama Desa</span>
+                            <strong>Girirejo</strong>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <span>Kecamatan</span>
+                            <strong>Tegalrejo</strong>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <span>Kabupaten</span>
+                            <strong>Magelang</strong>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <span>Provinsi</span>
+                            <strong>Jawa Tengah</strong>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <span>Luas Wilayah</span>
+                            <strong>1,97 km²</strong>
+                        </div>
+
+                        <div class="profile-info-card">
+                            <span>Kode Pos</span>
+                            <strong>56192</strong>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- STATISTIK PENDUDUK -->
+                <div class="profile-section">
+
+                    <div class="profile-section-title">
+                        Statistik Kependudukan Tahun 2025
+                    </div>
+
+                    <div class="population-cards">
+
+                        <div class="population-card male">
+                            <span>Jumlah Penduduk Laki-laki</span>
+                            <strong>1.873</strong>
+                            <span>Jiwa</span>
+                        </div>
+
+                        <div class="population-card female">
+                            <span>Jumlah Penduduk Perempuan</span>
+                            <strong>1.792</strong>
+                            <span>Jiwa</span>
+                        </div>
+
+                        <div class="population-card total">
+                            <span>Total Penduduk</span>
+                            <strong>3.665</strong>
+                            <span>Jiwa</span>
+                        </div>
+
+                    </div>
+
+                    <div class="profile-section-title">
+                        Perkembangan Jumlah Penduduk 2021–2025
+                    </div>
+
+                    <div class="chart-wrapper">
+                        <canvas id="populationChart"></canvas>
+                    </div>
+
+                    <p class="chart-note">
+                        Sumber: Data Agregat Penduduk Kecamatan,
+                        Disdukcapil Kabupaten Magelang.
+                    </p>
+
+                </div>
+
+                <!-- PIRAMIDA PENDUDUK -->
+                <div class="profile-section">
+
+                    <div class="profile-section-title">
+                        Piramida Penduduk Berdasarkan Kelompok Umur Tahun 2025
+                    </div>
+
+                    <div class="pyramid-legend">
+
+                        <div class="pyramid-legend-item">
+                            <span class="pyramid-legend-color"
+                                  style="background:#347bb8;"></span>
+                            Laki-laki
+                        </div>
+
+                        <div class="pyramid-legend-item">
+                            <span class="pyramid-legend-color"
+                                  style="background:#d76583;"></span>
+                            Perempuan
+                        </div>
+
+                    </div>
+
+                    <div class="pyramid-head">
+                        <div class="male-label">LAKI-LAKI</div>
+                        <div>UMUR</div>
+                        <div class="female-label">PEREMPUAN</div>
+                    </div>
+
+                    <div id="pyramidChart"></div>
+
+                    <div class="pyramid-total">
+                        <strong>Jumlah Penduduk Berdasarkan Kelompok Umur</strong><br>
+                        Laki-laki: 1.873 jiwa |
+                        Perempuan: 1.792 jiwa<br>
+                        Total: <strong>3.665 jiwa</strong>
+                    </div>
+
+                    <p class="chart-note">
+                        Data kelompok umur disajikan sesuai tabel sumber
+                        penduduk Desa Girirejo tahun 2025.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="profile-footer">
+                WEBGIS DESA GIRIREJO • KECAMATAN TEGALREJO • KABUPATEN MAGELANG
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // =========================================
+        // HALAMAN PEMBUKA
+        // =========================================
+
+        function enterWebGIS() {
+            document.getElementById("welcomeScreen").classList.add("hide");
+
+            setTimeout(function() {
+                document.getElementById("welcomeScreen").style.display = "none";
+                map.invalidateSize();
+            }, 850);
+        }
+
+
+        // =========================================
+        // PROFIL WILAYAH
+        // =========================================
+
+        let populationChartInstance = null;
+
+        function openProfile() {
+
+            document.getElementById("profileOverlay")
+                .classList.add("show");
+
+            document.body.style.overflow = "hidden";
+
+            setTimeout(function() {
+                createPopulationChart();
+            }, 100);
+        }
+
+        function closeProfile() {
+
+            document.getElementById("profileOverlay")
+                .classList.remove("show");
+
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeProfileOutside(event) {
+
+            if (event.target.id === "profileOverlay") {
+                closeProfile();
+            }
+        }
+
+        // Grafik perkembangan penduduk
+        function createPopulationChart() {
+
+            const canvas = document.getElementById("populationChart");
+
+            if (!canvas || typeof Chart === "undefined") {
+                return;
+            }
+
+            if (populationChartInstance) {
+                populationChartInstance.destroy();
+            }
+
+            populationChartInstance = new Chart(canvas, {
+
+                type: "line",
+
+                data: {
+                    labels: ["2021", "2022", "2023", "2024", "2025"],
+
+                    datasets: [
+
+                        {
+                            label: "Laki-laki",
+                            data: [1819, 1854, 1867, 1869, 1873],
+                            borderColor: "#347bb8",
+                            backgroundColor: "rgba(52,123,184,.12)",
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: false,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        },
+
+                        {
+                            label: "Perempuan",
+                            data: [1728, 1769, 1764, 1761, 1792],
+                            borderColor: "#d76583",
+                            backgroundColor: "rgba(215,101,131,.12)",
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: false,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        },
+
+                        {
+                            label: "Total",
+                            data: [3547, 3623, 3631, 3630, 3665],
+                            borderColor: "#39734a",
+                            backgroundColor: "rgba(57,115,74,.10)",
+                            borderWidth: 3,
+                            tension: 0.3,
+                            fill: false,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }
+
+                    ]
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    interaction: {
+                        intersect: false,
+                        mode: "index"
+                    },
+
+                    plugins: {
+
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                usePointStyle: true,
+                                padding: 18,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ": " +
+                                        context.parsed.y.toLocaleString("id-ID") +
+                                        " jiwa";
+                                }
+                            }
+                        }
+
+                    },
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: "Jumlah Penduduk (Jiwa)"
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString("id-ID");
+                                }
+                            }
+                        },
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: "Tahun"
+                            }
+                        }
+
+                    }
+
+                }
+
+            });
+        }
+
+
+        // Data kelompok umur penduduk tahun 2025
+        // Menggunakan angka asli dari tabel sumber
+
+        const agePopulation = [
+
+            { age: "74+", male: 40, female: 61 },
+            { age: "70–73", male: 19, female: 24 },
+            { age: "65–69", male: 86, female: 84 },
+            { age: "60–64", male: 26, female: 37 },
+            { age: "55–59", male: 162, female: 180 },
+            { age: "50–54", male: 95, female: 101 },
+            { age: "45–49", male: 96, female: 96 },
+            { age: "40–44", male: 226, female: 214 },
+            { age: "35–39", male: 123, female: 95 },
+            { age: "30–34", male: 142, female: 134 },
+            { age: "25–29", male: 147, female: 147 },
+            { age: "20–24", male: 159, female: 131 },
+            { age: "15–19", male: 141, female: 127 },
+            { age: "10–14", male: 146, female: 130 },
+            { age: "5–9", male: 150, female: 143 },
+            { age: "0–4", male: 115, female: 88 }
+
+        ];
+
+        function createPyramidChart() {
+
+            const container = document.getElementById("pyramidChart");
+
+            if (!container) {
+                return;
+            }
+
+            container.innerHTML = "";
+
+            const maxValue = Math.max(
+                ...agePopulation.map(function(item) {
+                    return Math.max(item.male, item.female);
+                })
+            );
+
+            agePopulation.forEach(function(item) {
+
+                const maleWidth = (item.male / maxValue) * 100;
+                const femaleWidth = (item.female / maxValue) * 100;
+
+                const row = document.createElement("div");
+                row.className = "pyramid-row";
+
+                row.innerHTML = `
+
+                    <div class="pyramid-left">
+
+                        <span class="pyramid-value">
+                            ${item.male}
+                        </span>
+
+                        <div class="pyramid-bar male"
+                             style="width:${maleWidth}%;">
+                        </div>
+
+                    </div>
+
+                    <div class="pyramid-age">
+                        ${item.age}
+                    </div>
+
+                    <div class="pyramid-right">
+
+                        <div class="pyramid-bar female"
+                             style="width:${femaleWidth}%;">
+                        </div>
+
+                        <span class="pyramid-value">
+                            ${item.female}
+                        </span>
+
+                    </div>
+
+                `;
+
+                container.appendChild(row);
+
+            });
+        }
+
+        createPyramidChart();
+
+
+        // =========================================
+        // PUSAT DESA GIRIREJO
+        // =========================================
+
+        const girirejoLatitude = -7.455363;
+        const girirejoLongitude = 110.237901;
+
+
+        // =========================================
+        // SUMBER DATA GEOJSON (GITHUB PAGES)
+        // =========================================
+
+        // Semua file berada di folder data/ pada repository GitHub.
+        // Gunakan nama file persis, termasuk huruf besar pada PERSIL.
+        const geojsonFiles = {
+            batas: "data/batas_admin_girirejo.json",
+            tutupan: "data/tutupan_lahan_girirejo.json",
+            znt: "data/znt_girirejo.json",
+            kesehatan: "data/kesehatan_girirejo.json",
+            pendidikan: "data/pendidikan_girirejo.json",
+            pemerintahan: "data/pemerintahan_girirejo.json",
+            pertahanan: "data/pertahanan_keamanan_girirejo.json",
+            persil: "data/PERSIL_GIRIREJO.json"
+        };
+
+
+        // =========================================
+        // JUDUL LAYER
+        // =========================================
+
+        const layerTitles = {
+            batas: "Batas Administrasi Desa",
+            tutupan: "Tutupan Lahan",
+            znt: "Zona Nilai Tanah",
+            kesehatan: "Fasilitas Kesehatan",
+            pendidikan: "Fasilitas Pendidikan",
+            pemerintahan: "Pemerintahan",
+            pertahanan: "Pertahanan dan Keamanan",
+            persil: "Peta Persil Girirejo"
+        };
+
+
+        // =========================================
+        // PENGATURAN IKON DAN WARNA FASILITAS
+        // =========================================
+
+        const facilityStyles = {
+            kesehatan: {
+                color: "#DC4545",
+                icon: "🏥"
+            },
+
+            pendidikan: {
+                color: "#2878D0",
+                icon: "🎓"
+            },
+
+            pemerintahan: {
+                color: "#269B65",
+                icon: "🏛️"
+            },
+
+            pertahanan: {
+                color: "#8B59B5",
+                icon: "🛡️"
+            }
+        };
+
+        const facilityKeys = [
+            "kesehatan",
+            "pendidikan",
+            "pemerintahan",
+            "pertahanan"
+        ];
+
+
+        // =========================================
+        // MEMBUAT PETA
+        // =========================================
+
+        const map = L.map("map", {
+            zoomControl: true
+        }).setView(
+            [girirejoLatitude, girirejoLongitude],
+            17
+        );
+
+        // Atur urutan pane: peta dasar di bawah, data GeoJSON di atasnya.
+        // Gambar/pengukuran tetap berada di pane overlay Leaflet.
+        map.createPane("basemapPane");
+        map.getPane("basemapPane").style.zIndex = 200;
+
+        map.createPane("vectorPane");
+        map.getPane("vectorPane").style.zIndex = 350;
+
+
+        // =========================================
+        // TAB SIDEBAR
+        // =========================================
+        function showSidebarTab(tab, button) {
+            document.querySelectorAll('.sidebar-tab').forEach(function(item) {
+                item.classList.toggle('active', item === button);
+            });
+            document.getElementById('layerPanel').classList.toggle('active', tab !== 'alat');
+            document.getElementById('alatPanel').classList.toggle('active', tab === 'alat');
+            document.getElementById('sidebar').scrollTop = 0;
+            setTimeout(function(){ map.invalidateSize(); }, 100);
+        }
+
+        // =========================================
+        // ALAT GAMBAR DAN PENGUKURAN LEAFLET.DRAW
+        // =========================================
+        const drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+        let activeDrawHandler = null;
+        let isDrawingMode = false;
+        let suppressPopupUntil = 0;
+
+        function startDrawing(type) {
+            if (activeDrawHandler) activeDrawHandler.disable();
+            isDrawingMode = true;
+            const commonStyle = { shapeOptions: { color:'#d94b35', weight:3, fillColor:'#f0a34a', fillOpacity:0.18 } };
+            if (type === 'polyline') {
+                activeDrawHandler = new L.Draw.Polyline(map, Object.assign({}, commonStyle, { metric:true, showLength:true }));
+            } else if (type === 'polygon') {
+                activeDrawHandler = new L.Draw.Polygon(map, Object.assign({}, commonStyle, { showArea:true, metric:true }));
+            } else if (type === 'rectangle') {
+                activeDrawHandler = new L.Draw.Rectangle(map, commonStyle);
+            }
+            if (activeDrawHandler) activeDrawHandler.enable();
+        }
+
+        function formatDistance(km) {
+            return km < 1 ? (km * 1000).toLocaleString('id-ID',{maximumFractionDigits:2}) + ' m' : km.toLocaleString('id-ID',{maximumFractionDigits:3}) + ' km';
+        }
+        function formatArea(m2) {
+            return m2 >= 10000 ? (m2 / 10000).toLocaleString('id-ID',{maximumFractionDigits:4}) + ' ha' : m2.toLocaleString('id-ID',{maximumFractionDigits:2}) + ' m²';
+        }
+        function measurementRow(label, value) {
+            return '<div class="measurement-row"><span>' + label + '</span><strong>' + value + '</strong></div>';
+        }
+        function showMeasurement(layer) {
+            const result = document.getElementById('measurementResult');
+            let html = '';
+            if (layer instanceof L.Polyline && !(layer instanceof L.Polygon)) {
+                const line = turf.lineString(layer.getLatLngs().map(p => [p.lng,p.lat]));
+                html += measurementRow('Jenis objek','Polyline');
+                html += measurementRow('Panjang garis',formatDistance(turf.length(line,{units:'kilometers'})));
+            } else if (layer instanceof L.Polygon) {
+                const geo = layer.toGeoJSON();
+                const area = turf.area(geo);
+                const perimeter = turf.length(turf.polygonToLine(geo),{units:'kilometers'});
+                html += measurementRow('Jenis objek', layer instanceof L.Rectangle ? 'Rectangle' : 'Polygon');
+                html += measurementRow('Luas bidang',formatArea(area));
+                html += measurementRow('Keliling',formatDistance(perimeter));
+                if (layer instanceof L.Rectangle) {
+                    const bounds = layer.getBounds();
+                    const north = turf.distance([bounds.getWest(),bounds.getNorth()],[bounds.getEast(),bounds.getNorth()],{units:'kilometers'});
+                    const west = turf.distance([bounds.getWest(),bounds.getNorth()],[bounds.getWest(),bounds.getSouth()],{units:'kilometers'});
+                    html += measurementRow('Lebar (barat–timur)',formatDistance(north));
+                    html += measurementRow('Panjang (utara–selatan)',formatDistance(west));
+                }
+            }
+            result.innerHTML = html || 'Objek belum dapat dihitung.';
+        }
+        map.on(L.Draw.Event.DRAWSTOP, function() {
+            isDrawingMode = false;
+        });
+
+        map.on(L.Draw.Event.CREATED, function(event) {
+            isDrawingMode = false;
+            // Abaikan event klik akhir yang mungkin ikut terpancar saat gambar selesai.
+            suppressPopupUntil = Date.now() + 400;
+            drawnItems.addLayer(event.layer);
+            event.layer.on('click', function(){ showMeasurement(event.layer); });
+            showMeasurement(event.layer);
+        });
+        map.on(L.Draw.Event.EDITED, function(event) {
+            event.layers.eachLayer(function(layer){ showMeasurement(layer); });
+        });
+        function clearDrawings() {
+            drawnItems.clearLayers();
+            document.getElementById('measurementResult').textContent = 'Semua gambar telah dihapus.';
+            if (activeDrawHandler) { activeDrawHandler.disable(); activeDrawHandler = null; }
+        }
+
+        // =========================================
+        // PETA DASAR
+        // =========================================
+
+        const basemaps = {
+            osm: L.tileLayer(
+                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+                    attribution: "&copy; OpenStreetMap",
+                    pane: "basemapPane"
+                }
+            ),
+
+            satellite: L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                {
+                    attribution: "Tiles &copy; Esri",
+                    pane: "basemapPane"
+                }
+            ),
+
+            terrain: L.tileLayer(
+                "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+                {
+                    attribution: "&copy; OpenTopoMap",
+                    pane: "basemapPane"
+                }
+            )
+        };
+
+        basemaps.osm.addTo(map);
+
+
+        // =========================================
+        // MEMBUAT KELOMPOK LAYER GEOJSON
+        // =========================================
+
+        // LayerGroup dipakai agar checkbox dan kontrol layer lama tetap bekerja.
+        const layers = {};
+        Object.keys(geojsonFiles).forEach(function(key) {
+            layers[key] = L.layerGroup();
+        });
+
+        function getBoundaryStyle() {
+            return {
+                color: "#285438",
+                weight: 3,
+                opacity: 1,
+                fillColor: "#8BAA78",
+                fillOpacity: 0.06
+            };
+        }
+
+        function getLandcoverStyle(feature) {
+            const properties = feature.properties || {};
+            const category = String(properties.jenis || properties.tema || "").trim();
+            const colors = {
+                "Jalan": "#F21D20",
+                "Kebun Campuran": "#B7FF9B",
+                "Permukaan/Lapangan Diperkeras": "#49D500",
+                "Bangunan Hunian": "#FFC5B7",
+                "Pekarangan": "#CECECE",
+                "Sawah": "#E8F5E2",
+                "Sungai": "#66FFFF",
+                "Tegalan/Ladang": "#FFFF80",
+                "Bangunan Industri": "#FFAD83",
+                "Bangunan Kesehatan": "#E3AEBB",
+                "Bangunan Pendidikan": "#E4D2A5",
+                "Bangunan Perdagangan dan Jasa": "#F9C1D4",
+                "Perdagangan dan Jasa": "#F9C1D4",
+                "Bangunan Peribadatan": "#AAA1B9",
+                "Bangunan Perkantoran": "#C49A7D",
+                "Bangunan Pertahanan dan Keamanan": "#BDBD6D",
+                "Bangunan Utilitas": "#E0D0A3"
+            };
+            const color = colors[category] || "#A8B5A0";
+            return {
+                color: "#59665A",
+                weight: 0.8,
+                opacity: 0.85,
+                fillColor: color,
+                fillOpacity: 0.78
+            };
+        }
+
+        function getZNTStyle(feature) {
+            const score = Number((feature.properties || {}).skor_inves);
+            const colors = {
+                1: "#65A765", // nilai tanah rendah
+                2: "#E9C46A", // nilai tanah sedang
+                3: "#D9534F"  // nilai tanah tinggi
+            };
+            const color = colors[score] || "#BDBDBD";
+            return {
+                color: "#555555",
+                weight: 1.2,
+                opacity: 0.9,
+                fillColor: color,
+                fillOpacity: 0.62
+            };
+        }
+
+        const baseStyleFunctions = {
+            batas: getBoundaryStyle,
+            tutupan: getLandcoverStyle,
+            znt: getZNTStyle
+        };
+
+        async function loadBaseLayer(layerKey) {
+            const group = layers[layerKey];
+            if (!group || group.getLayers().length > 0) return;
+
+            const data = await getGeoJSONData(layerKey);
+            const geojsonLayer = L.geoJSON(data, {
+                style: baseStyleFunctions[layerKey],
+                pane: "vectorPane"
+            });
+            group.addLayer(geojsonLayer);
+        }
+
+
+        // =========================================
+        // LAYER TITIK FASILITAS DARI GEOJSON
+        // =========================================
+
+        const facilityMarkerLayers = {};
+
+        // Layer persil ditampilkan sebagai GeoJSON agar warna dapat
+        // dibedakan berdasarkan atribut STATUS.
+        let persilFeatureLayer = null;
+
+        function getPersilStyle(feature) {
+            const status = String(
+                (feature.properties || {}).STATUS || ""
+            ).trim().toLowerCase();
+
+            if (status === "bidang terdaftar") {
+                return {
+                    color: "#17613A",
+                    weight: 1.2,
+                    opacity: 0.95,
+                    fillColor: "#2E8B57",
+                    fillOpacity: 0.42
+                };
+            }
+
+            if (status === "belum terdaftar") {
+                return {
+                    color: "#B85C00",
+                    weight: 1.4,
+                    opacity: 1,
+                    fillColor: "#F28C28",
+                    fillOpacity: 0.58
+                };
+            }
+
+            return {
+                color: "#555555",
+                weight: 1,
+                opacity: 0.9,
+                fillColor: "#BDBDBD",
+                fillOpacity: 0.35
+            };
+        }
+
+        async function showPersilLayer() {
+            if (persilFeatureLayer) {
+                persilFeatureLayer.addTo(map);
+                return;
+            }
+
+            const data = await getGeoJSONData("persil");
+
+            persilFeatureLayer = L.geoJSON(data, {
+                style: getPersilStyle,
+                pane: "overlayPane"
+            });
+
+            persilFeatureLayer.addTo(map);
+        }
+
+
+        // =========================================
+        // CACHE DATA GEOJSON
+        // =========================================
+
+        const geojsonCache = {};
+
+
+        // =========================================
+        // LAYER AWAL
+        // =========================================
+
+        layers.batas.addTo(map);
+        layers.tutupan.addTo(map);
+        layers.znt.addTo(map);
+
+        // Muat tiga layer utama dari file GeoJSON lokal repository.
+        ["batas", "tutupan", "znt"].forEach(function(key) {
+            loadBaseLayer(key).catch(function(error) {
+                console.error("Gagal memuat " + layerTitles[key] + ":", error);
+                alert("Layer " + layerTitles[key] + " gagal dimuat. Pastikan file tersedia di folder data/.\n\n" + error.message);
+            });
+        });
+
+
+        // =========================================
+        // MEMBUAT IKON LEAFLET FASILITAS
+        // =========================================
+
+        function createFacilityIcon(layerKey) {
+
+            const style = facilityStyles[layerKey];
+
+            return L.divIcon({
+                className: "facility-div-icon",
+                html:
+                    '<div class="facility-marker" style="background:' +
+                    style.color +
+                    '"><span>' +
+                    style.icon +
+                    '</span></div>',
+                iconSize: [36, 36],
+                iconAnchor: [18, 34],
+                popupAnchor: [0, -32]
+            });
+        }
+
+
+        // =========================================
+        // MEMBUAT LAYER TITIK FASILITAS DARI GEOJSON
+        // =========================================
+
+        async function showFacilityLayer(layerKey) {
+
+            if (facilityMarkerLayers[layerKey]) {
+                facilityMarkerLayers[layerKey].addTo(map);
+                return;
+            }
+
+            try {
+                const data = await getGeoJSONData(layerKey);
+
+                const style = facilityStyles[layerKey];
+
+                facilityMarkerLayers[layerKey] = L.geoJSON(data, {
+
+                    pointToLayer: function(feature, latlng) {
+
+                        return L.marker(latlng, {
+                            icon: createFacilityIcon(layerKey),
+                            title: layerTitles[layerKey],
+                            riseOnHover: true
+                        });
+                    },
+
+                    style: function() {
+                        return {
+                            color: style.color,
+                            fillColor: style.color,
+                            weight: 3,
+                            fillOpacity: 0.8
+                        };
+                    }
+
+                });
+
+                facilityMarkerLayers[layerKey].addTo(map);
+
+            } catch (error) {
+
+                console.error(
+                    "Gagal menampilkan fasilitas " + layerKey,
+                    error
+                );
+
+                alert(
+                    "Fasilitas " + layerTitles[layerKey] +
+                    " gagal dimuat. Periksa file GeoJSON di folder data/.\n\n" +
+                    error.message
+                );
+
+                document.getElementById(layerKey).checked = false;
+            }
+        }
+
+
+        // =========================================
+        // KONTROL CHECKBOX LAYER
+        // =========================================
+
+        Object.keys(layers).forEach(function(key) {
+
+            const checkbox = document.getElementById(key);
+
+            checkbox.addEventListener("change", function() {
+
+                if (facilityKeys.includes(key)) {
+
+                    if (this.checked) {
+                        showFacilityLayer(key);
+                    } else if (facilityMarkerLayers[key]) {
+                        map.removeLayer(facilityMarkerLayers[key]);
+                    }
+
+                    return;
+                }
+
+                if (key === "persil") {
+                    if (this.checked) {
+                        showPersilLayer().catch(function(error) {
+                            console.error("Gagal memuat peta persil:", error);
+                            alert(
+                                "Peta persil gagal dimuat. Periksa file data/PERSIL_GIRIREJO.json.\\n\\n" + error.message
+                            );
+                            document.getElementById("persil").checked = false;
+                        });
+                    } else if (persilFeatureLayer) {
+                        map.removeLayer(persilFeatureLayer);
+                    }
+                    return;
+                }
+
+                if (this.checked) {
+                    layers[key].addTo(map);
+                    loadBaseLayer(key).catch(function(error) {
+                        console.error("Gagal memuat layer " + key + ":", error);
+                        alert("Layer " + layerTitles[key] + " gagal dimuat.\n\n" + error.message);
+                        document.getElementById(key).checked = false;
+                        map.removeLayer(layers[key]);
+                    });
+                } else {
+                    map.removeLayer(layers[key]);
+                }
+
+            });
+        });
+
+
+        // =========================================
+        // PENGATURAN TRANSPARANSI
+        // =========================================
+
+        function setOpacity(layer, value) {
+            const opacity = Math.max(0, Math.min(100, Number(value))) / 100;
+            if (!layers[layer]) return;
+            layers[layer].eachLayer(function(groupLayer) {
+                if (typeof groupLayer.setStyle === "function") {
+                    groupLayer.setStyle({
+                        opacity: opacity,
+                        fillOpacity: opacity * (layer === "znt" ? 0.62 : 0.78)
+                    });
+                } else if (typeof groupLayer.eachLayer === "function") {
+                    groupLayer.eachLayer(function(featureLayer) {
+                        if (typeof featureLayer.setStyle === "function") {
+                            featureLayer.setStyle({
+                                opacity: opacity,
+                                fillOpacity: opacity * (layer === "znt" ? 0.62 : 0.78)
+                            });
+                        }
+                    });
+                }
+            });
+        }
+
+
+        // =========================================
+        // GANTI PETA DASAR
+        // =========================================
+
+        document.getElementById("basemapSelect")
+            .addEventListener("change", function() {
+
+                Object.values(basemaps).forEach(function(base) {
+                    map.removeLayer(base);
+                });
+
+                basemaps[this.value].addTo(map);
+            });
+
+
+        // =========================================
+        // PENCARIAN KOORDINAT
+        // =========================================
+
+        let searchMarker = null;
+
+        function searchCoordinate() {
+
+            const input =
+                document.getElementById("coordinateInput").value;
+
+            const coordinates = input.split(",");
+
+            if (coordinates.length !== 2) {
+                alert("Masukkan koordinat dengan format latitude, longitude.");
+                return;
+            }
+
+            const lat = parseFloat(coordinates[0].trim());
+            const lng = parseFloat(coordinates[1].trim());
+
+            if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
+                lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+
+                alert("Koordinat tidak valid.");
+                return;
+            }
+
+            map.setView([lat, lng], 18);
+
+            if (searchMarker) {
+                map.removeLayer(searchMarker);
+            }
+
+            searchMarker = L.marker([lat, lng])
+                .addTo(map)
+                .bindPopup("Lokasi pencarian")
+                .openPopup();
+        }
+
+
+        // =========================================
+        // MENGAMANKAN TEKS ATRIBUT
+        // =========================================
+
+        function escapeHTML(value) {
+
+            return String(
+                value === null || value === undefined ? "" : value
+            )
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+        }
+
+
+        // =========================================
+        // MERAPIKAN NAMA KOLOM
+        // =========================================
+
+        function formatFieldName(fieldName) {
+
+            return String(fieldName)
+                .replace(/_/g, " ")
+                .replace(/\b\w/g, function(letter) {
+                    return letter.toUpperCase();
+                });
+        }
+
+
+        // =========================================
+        // MENGAMBIL DATA GEOJSON DARI FOLDER DATA
+        // =========================================
+
+        async function getGeoJSONData(layerKey) {
+            if (geojsonCache[layerKey]) {
+                return geojsonCache[layerKey];
+            }
+
+            const filePath = geojsonFiles[layerKey];
+            if (!filePath) {
+                throw new Error("Konfigurasi file GeoJSON untuk layer " + layerKey + " tidak ditemukan.");
+            }
+
+            const response = await fetch(filePath, { cache: "no-cache" });
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status + " saat membaca " + filePath);
+            }
+
+            let data;
+            try {
+                data = await response.json();
+            } catch (error) {
+                throw new Error("File " + filePath + " bukan JSON yang valid.");
+            }
+
+            if (!data.features || !Array.isArray(data.features)) {
+                throw new Error("File " + filePath + " bukan GeoJSON FeatureCollection.");
+            }
+
+            geojsonCache[layerKey] = data;
+            return data;
+        }
+
+
+        // =========================================
+        // MEMERIKSA TITIK KLIK TERHADAP GEOMETRI
+        // =========================================
+
+        function isFeatureAtClick(feature, latlng) {
+
+            if (!feature || !feature.geometry) {
+                return false;
+            }
+
+            const geometry = feature.geometry;
+
+            const clickPoint = turf.point([
+                latlng.lng,
+                latlng.lat
+            ]);
+
+            const type = geometry.type;
+
+            try {
+
+                if (type === "Polygon" || type === "MultiPolygon") {
+
+                    return turf.booleanPointInPolygon(
+                        clickPoint,
+                        feature
+                    );
+                }
+
+                if (type === "Point" || type === "MultiPoint") {
+
+                    const pointFeatures = [];
+
+                    if (type === "Point") {
+                        pointFeatures.push(geometry.coordinates);
+                    } else {
+                        geometry.coordinates.forEach(function(coords) {
+                            pointFeatures.push(coords);
+                        });
+                    }
+
+                    return pointFeatures.some(function(coords) {
+
+                        const objectLatLng = L.latLng(
+                            coords[1],
+                            coords[0]
+                        );
+
+                        const objectPixel =
+                            map.latLngToContainerPoint(objectLatLng);
+
+                        const clickPixel =
+                            map.latLngToContainerPoint(latlng);
+
+                        return clickPixel.distanceTo(objectPixel) <= 20;
+                    });
+                }
+
+                if (type === "LineString" || type === "MultiLineString") {
+
+                    const lineParts = type === "LineString"
+                        ? [geometry.coordinates]
+                        : geometry.coordinates;
+
+                    const clickPixel =
+                        map.latLngToContainerPoint(latlng);
+
+                    return lineParts.some(function(coords) {
+
+                        const lineFeature = turf.lineString(coords);
+
+                        const nearest = turf.nearestPointOnLine(
+                            lineFeature,
+                            clickPoint,
+                            { units: "kilometers" }
+                        );
+
+                        const nearestCoords =
+                            nearest.geometry.coordinates;
+
+                        const nearestLatLng = L.latLng(
+                            nearestCoords[1],
+                            nearestCoords[0]
+                        );
+
+                        const nearestPixel =
+                            map.latLngToContainerPoint(nearestLatLng);
+
+                        return clickPixel.distanceTo(nearestPixel) <= 10;
+                    });
+                }
+
+                if (type === "GeometryCollection") {
+
+                    return geometry.geometries.some(function(item) {
+
+                        return isFeatureAtClick({
+                            type: "Feature",
+                            properties: {},
+                            geometry: item
+                        }, latlng);
+
+                    });
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    "Geometri tidak dapat diperiksa:",
+                    error
+                );
+            }
+
+            return false;
+        }
+
+
+        // =========================================
+        // MEMBUAT TABEL SELURUH ATRIBUT
+        // =========================================
+
+        function createFeaturePopup(layerTitle, feature, index) {
+
+            let html = "";
+
+            html += '<div class="popup-layer-title">';
+            html += escapeHTML(layerTitle);
+            html += '</div>';
+
+            html += '<div class="popup-feature-title">';
+            html += "Objek " + (index + 1);
+
+            if (feature.id) {
+                html += " | ID: " + escapeHTML(feature.id);
+            }
+
+            html += '</div>';
+
+            const properties = feature.properties || {};
+            const entries = Object.entries(properties);
+
+            if (entries.length === 0) {
+
+                html += '<div class="popup-empty">';
+                html += "Objek ditemukan, tetapi tidak memiliki atribut.";
+                html += '</div>';
+
+                return html;
+            }
+
+            html += '<table class="popup-table">';
+
+            entries.forEach(function(entry) {
+
+                const fieldName = entry[0];
+                const fieldValue = entry[1];
+
+                html += "<tr>";
+                html += "<td>";
+                html += escapeHTML(formatFieldName(fieldName));
+                html += "</td>";
+                html += "<td>";
+
+                if (
+                    fieldValue === null ||
+                    fieldValue === undefined ||
+                    fieldValue === ""
+                ) {
+
+                    html += '<span style="color:#999;">Tidak ada data</span>';
+
+                } else if (typeof fieldValue === "object") {
+
+                    html += escapeHTML(JSON.stringify(fieldValue));
+
+                } else {
+
+                    html += escapeHTML(fieldValue);
+
+                }
+
+                html += "</td>";
+                html += "</tr>";
+            });
+
+            html += "</table>";
+
+            return html;
+        }
+
+
+        // =========================================
+        // NOMOR PERMINTAAN KLIK
+        // =========================================
+
+        let clickRequestNumber = 0;
+
+
+        // =========================================
+        // POPUP SAAT PETA DIKLIK
+        // =========================================
+
+        map.on("click", async function(event) {
+
+            // Jangan tampilkan popup ketika pengguna sedang menggambar objek.
+            if (isDrawingMode || (activeDrawHandler && activeDrawHandler.enabled())) {
+                return;
+            }
+            // Cegah popup muncul akibat klik terakhir saat proses menggambar selesai.
+            if (Date.now() < suppressPopupUntil) {
+                return;
+            }
+
+            const thisRequest = ++clickRequestNumber;
+
+            const visibleLayers = Object.keys(layers).filter(function(key) {
+
+                const checked =
+                    document.getElementById(key).checked;
+
+                if (!checked) {
+                    return false;
+                }
+
+                // Fasilitas ditampilkan sebagai layer GeoJSON ikon.
+                if (facilityKeys.includes(key)) {
+                    return true;
+                }
+
+                // Persil ditampilkan sebagai GeoJSON berwarna berdasarkan STATUS.
+                if (key === "persil") {
+                    return !!persilFeatureLayer && map.hasLayer(persilFeatureLayer);
+                }
+
+                return map.hasLayer(layers[key]);
+
+            });
+
+            if (visibleLayers.length === 0) {
+                return;
+            }
+
+            const popup = L.popup({
+                maxWidth: 380,
+                minWidth: 250,
+                maxHeight: 430
+            })
+            .setLatLng(event.latlng)
+            .setContent(
+                '<div class="popup-loading">' +
+                'Sedang memeriksa data GeoJSON...' +
+                '</div>'
+            )
+            .openOn(map);
+
+
+            const results = await Promise.allSettled(
+
+                visibleLayers.map(async function(key) {
+
+                    const data = await getGeoJSONData(key);
+
+                    const matchingFeatures =
+                        data.features.filter(function(feature) {
+
+                            return isFeatureAtClick(
+                                feature,
+                                event.latlng
+                            );
+
+                        });
+
+                    return {
+                        key: key,
+                        features: matchingFeatures
+                    };
+
+                })
+
+            );
+
+
+            if (thisRequest !== clickRequestNumber) {
+                return;
+            }
+
+            if (!map.hasLayer(popup)) {
+                return;
+            }
+
+
+            let html = '<div class="popup-main-title">';
+            html += 'INFORMASI OBJEK PETA';
+            html += '</div>';
+
+            let totalFeatures = 0;
+            let failedLayers = [];
+
+
+            results.forEach(function(result, index) {
+
+                const key = visibleLayers[index];
+
+                if (result.status === "rejected") {
+
+                    failedLayers.push({
+                        title: layerTitles[key],
+                        message: result.reason.message
+                    });
+
+                    console.error(
+                        "Kesalahan GeoJSON pada layer " + key + ":",
+                        result.reason
+                    );
+
+                    return;
+                }
+
+                const features = result.value.features;
+
+                features.forEach(function(feature, featureIndex) {
+
+                    totalFeatures++;
+
+                    html += createFeaturePopup(
+                        layerTitles[key],
+                        feature,
+                        featureIndex
+                    );
+
+                });
+
+            });
+
+
+            if (totalFeatures === 0) {
+
+                html += '<div class="popup-empty">';
+                html += 'Tidak ditemukan objek pada lokasi yang Anda klik.';
+                html += '<br><br>';
+                html += 'Silakan klik tepat pada poligon, garis, atau simbol objek peta.';
+                html += '</div>';
+
+            }
+
+
+            if (failedLayers.length > 0) {
+
+                html += '<div class="popup-error">';
+                html += '<strong>Beberapa layer gagal mengambil data:</strong><br>';
+
+                failedLayers.forEach(function(item) {
+
+                    html += escapeHTML(item.title);
+                    html += ": ";
+                    html += escapeHTML(item.message);
+                    html += "<br>";
+
+                });
+
+                html += '</div>';
+            }
+
+
+            html += '<div class="popup-coordinate">';
+            html += 'Sumber data: File GeoJSON WEBGIS Girirejo';
+            html += '<br>';
+            html += 'Latitude: ' + event.latlng.lat.toFixed(6);
+            html += '<br>';
+            html += 'Longitude: ' + event.latlng.lng.toFixed(6);
+            html += '</div>';
+
+            popup.setContent(html);
+
+        });
+
+
+        // =========================================
+        // POSISI AWAL PETA
+        // =========================================
+
+        map.setView(
+            [girirejoLatitude, girirejoLongitude],
+            17
+        );
+
+    </script>
+
+</body>
+</html>
