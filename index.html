@@ -4161,6 +4161,11 @@
         basemaps.satellite.addTo(map);
 
         function closeToolPanels() {
+            // Setiap perpindahan/penutupan panel mengakhiri mode zoom dan digitasi aktif.
+            // Objek yang sudah digambar tetap disimpan; hanya alat/kursor aktif yang dihentikan.
+            if (typeof stopDigitasiEditing === "function") stopDigitasiEditing();
+            if (typeof restoreHighlightedDigitasiLayer === "function") restoreHighlightedDigitasiLayer();
+
             const ids = ["searchToolsContent","measureToolsPanel","digitasiDownloadPanel"];
             ids.forEach(function(id) { const el = document.getElementById(id); if (el) el.hidden = true; });
             ["searchPanelToggle","measurePanelToggle","digitasiPanelToggle"].forEach(function(id) {
