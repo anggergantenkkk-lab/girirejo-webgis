@@ -969,6 +969,34 @@
             padding:6px 8px; font-size:10px; font-weight:700; cursor:pointer; white-space:nowrap;
         }
         .zoom-layer-button:hover { background:#e5efe2; }
+        .symbol-settings-button {
+            width:29px; height:29px; display:inline-flex; align-items:center; justify-content:center;
+            border:1px solid #cbdcc8; border-radius:7px; background:#f4f8f2; color:#285438;
+            cursor:pointer; font-size:15px; flex-shrink:0;
+        }
+        .symbol-settings-button:hover { background:#e5efe2; }
+        #symbolSettingsOverlay {
+            display:none; position:fixed; inset:0; z-index:12000; background:rgba(15,25,18,.58);
+            align-items:center; justify-content:center; padding:16px;
+        }
+        #symbolSettingsOverlay.show { display:flex; }
+        .symbol-settings-dialog {
+            width:min(440px,100%); max-height:90vh; overflow:auto; background:#fff;
+            border-radius:13px; box-shadow:0 18px 55px rgba(0,0,0,.25); padding:20px;
+        }
+        .symbol-settings-title { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:7px; }
+        .symbol-settings-title h3 { margin:0; color:#285438; font-size:17px; }
+        .symbol-settings-close { border:0; background:#f0f3ef; border-radius:7px; width:32px; height:32px; font-size:20px; cursor:pointer; }
+        .symbol-setting-row { margin-top:15px; }
+        .symbol-setting-row label { display:block; font-size:12px; font-weight:700; color:#435247; margin-bottom:7px; }
+        .symbol-setting-row input[type="color"] { width:100%; height:39px; border:1px solid #dce4da; border-radius:7px; padding:3px; background:#fff; }
+        .symbol-setting-row input[type="range"] { width:100%; accent-color:#285438; }
+        .symbol-setting-row select { width:100%; padding:9px; border:1px solid #dce4da; border-radius:7px; background:#fff; }
+        .symbol-settings-actions { display:flex; gap:8px; margin-top:20px; }
+        .symbol-settings-actions button { flex:1; border:0; border-radius:7px; padding:10px; cursor:pointer; font-weight:700; }
+        .symbol-save { background:#285438; color:#fff; }
+        .symbol-reset { background:#edf2eb; color:#285438; }
+
         .legend-toggle {
             border:1px solid #d7e1d5; color:#285438; background:#f7faf6; border-radius:4px;
             padding:5px 7px; font-size:10px; cursor:pointer;
@@ -1607,6 +1635,8 @@
                 <div class="layer-item">
                     <input type="checkbox" id="batas">
                     <label for="batas">Batas Administrasi Desa</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('batas')">⚙</button>
+                    
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('batas')">Zoom</button>
                 </div>
 
@@ -1615,42 +1645,59 @@
                 <div class="layer-item">
                     <input type="checkbox" id="tutupan" checked>
                     <label for="tutupan">Tutupan Lahan</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('tutupan')">⚙</button>
+                    
+                    <button type="button" class="zoom-layer-button" onclick="openSymbolSettings('tutupan')">⚙</button>
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('tutupan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="znt">
                     <label for="znt">Zona Nilai Tanah (ZNT)</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('znt')">⚙</button>
+                    
+                    <button type="button" class="zoom-layer-button" onclick="openSymbolSettings('znt')">⚙</button>
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="kesehatan">
                     <label for="kesehatan">Fasilitas Kesehatan</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('kesehatan')">⚙</button>
+                    
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="pendidikan">
                     <label for="pendidikan">Fasilitas Pendidikan</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('pendidikan')">⚙</button>
+                    
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="pemerintahan">
                     <label for="pemerintahan">Pemerintahan</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('pemerintahan')">⚙</button>
+                    
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="pertahanan">
                     <label for="pertahanan">Pertahanan dan Keamanan</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('pertahanan')">⚙</button>
+                    
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="persil">
                     <label for="persil">Peta Persil Girirejo</label>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('persil')">⚙</button>
+                    
+                    <button type="button" class="zoom-layer-button" onclick="openSymbolSettings('persil')">⚙</button>
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
             </div>
@@ -1852,6 +1899,48 @@
     <!-- =====================================
          PANEL PROFIL WILAYAH
     ====================================== -->
+
+    <div id="symbolSettingsOverlay" onclick="if(event.target===this)closeSymbolSettings()">
+        <div class="symbol-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="symbolSettingsTitle">
+            <div class="symbol-settings-title">
+                <h3 id="symbolSettingsTitle">Pengaturan Simbologi</h3>
+                <button class="symbol-settings-close" type="button" onclick="closeSymbolSettings()" aria-label="Tutup">×</button>
+            </div>
+            <div class="redesign-help">Atur warna dan tampilan simbol layer. Perubahan langsung diterapkan pada peta dan disimpan pada browser ini.</div>
+            <div class="symbol-setting-row">
+                <label for="symbolFillColor">Warna isi / simbol</label>
+                <input type="color" id="symbolFillColor" value="#76a96b">
+            </div>
+            <div class="symbol-setting-row">
+                <label for="symbolStrokeColor">Warna garis tepi</label>
+                <input type="color" id="symbolStrokeColor" value="#59665a">
+            </div>
+            <div class="symbol-setting-row">
+                <label for="symbolLineWeight">Ketebalan garis: <span id="symbolLineWeightValue">2</span></label>
+                <input type="range" id="symbolLineWeight" min="0.5" max="8" step="0.5" value="2" oninput="document.getElementById('symbolLineWeightValue').textContent=this.value">
+            </div>
+            <div class="symbol-setting-row">
+                <label for="symbolFillOpacity">Opasitas / kepekatan: <span id="symbolFillOpacityValue">65%</span></label>
+                <input type="range" id="symbolFillOpacity" min="0" max="100" step="5" value="65" oninput="document.getElementById('symbolFillOpacityValue').textContent=this.value+'%'">
+            </div>
+            <div class="symbol-setting-row" id="symbolIconRow" style="display:none">
+                <label for="symbolPointIcon">Ikon fasilitas</label>
+                <select id="symbolPointIcon">
+                    <option value="🏥">🏥 Kesehatan</option>
+                    <option value="🎓">🎓 Pendidikan</option>
+                    <option value="🏛️">🏛️ Pemerintahan</option>
+                    <option value="🛡️">🛡️ Pertahanan dan Keamanan</option>
+                    <option value="📍">📍 Penanda lokasi</option>
+                    <option value="⭐">⭐ Bintang</option>
+                    <option value="●">● Lingkaran</option>
+                </select>
+            </div>
+            <div class="symbol-settings-actions">
+                <button class="symbol-reset" type="button" onclick="resetSymbolSettings()">Kembalikan Default</button>
+                <button class="symbol-save" type="button" onclick="saveSymbolSettings()">Terapkan</button>
+            </div>
+        </div>
+    </div>
 
     <div id="profileOverlay" onclick="closeProfileOutside(event)">
 
@@ -2636,13 +2725,149 @@
             layers[key] = L.layerGroup();
         });
 
+        // Pengaturan simbologi yang dapat diubah pengguna.
+        const symbolOverrides = {};
+        try {
+            Object.assign(symbolOverrides, JSON.parse(localStorage.getItem("girirejoSymbolOverrides") || "{}"));
+        } catch (error) {
+            console.warn("Pengaturan simbologi tersimpan tidak dapat dibaca.", error);
+        }
+        let activeSymbolLayerKey = null;
+        let activeCustomSymbolId = null;
+
+        function getSymbolOverride(layerKey) {
+            return symbolOverrides[layerKey] || {};
+        }
+
+        function defaultSymbolValues(layerKey) {
+            const defaults = {
+                batas: {fillColor:"#8BAA78", strokeColor:"#285438", weight:3, fillOpacity:6},
+                tutupan: {fillColor:"#76A96B", strokeColor:"#59665A", weight:1, fillOpacity:100},
+                znt: {fillColor:"#65A765", strokeColor:"#555555", weight:1.2, fillOpacity:62},
+                persil: {fillColor:"#78B7C5", strokeColor:"#276678", weight:1.2, fillOpacity:32},
+                kesehatan: {fillColor:"#DC4545", strokeColor:"#DC4545", weight:2, fillOpacity:85, icon:"🏥"},
+                pendidikan: {fillColor:"#2878D0", strokeColor:"#2878D0", weight:2, fillOpacity:85, icon:"🎓"},
+                pemerintahan: {fillColor:"#269B65", strokeColor:"#269B65", weight:2, fillOpacity:85, icon:"🏛️"},
+                pertahanan: {fillColor:"#8B59B5", strokeColor:"#8B59B5", weight:2, fillOpacity:85, icon:"🛡️"}
+            };
+            return Object.assign({}, defaults[layerKey] || defaults.tutupan);
+        }
+
+        function openSymbolSettings(layerKey, customId) {
+            activeSymbolLayerKey = layerKey;
+            activeCustomSymbolId = customId || null;
+            const customItem = customId ? customMapLayers.find(function(item){return item.id===customId;}) : null;
+            const saved = customItem ? (customItem.symbolOverride || {}) : getSymbolOverride(layerKey);
+            const values = Object.assign(defaultSymbolValues(layerKey), saved);
+            document.getElementById("symbolSettingsTitle").textContent = "Simbologi: " + (customItem ? customItem.name : (layerTitles[layerKey] || layerKey));
+            document.getElementById("symbolFillColor").value = values.fillColor;
+            document.getElementById("symbolStrokeColor").value = values.strokeColor;
+            document.getElementById("symbolLineWeight").value = values.weight;
+            document.getElementById("symbolLineWeightValue").textContent = values.weight;
+            document.getElementById("symbolFillOpacity").value = values.fillOpacity;
+            document.getElementById("symbolFillOpacityValue").textContent = values.fillOpacity + "%";
+            document.getElementById("symbolIconRow").style.display = facilityKeys.includes(layerKey) ? "block" : "none";
+            document.getElementById("symbolPointIcon").value = values.icon || defaultSymbolValues(layerKey).icon || "📍";
+            document.getElementById("symbolSettingsOverlay").classList.add("show");
+        }
+
+        function closeSymbolSettings() {
+            document.getElementById("symbolSettingsOverlay").classList.remove("show");
+        }
+
+        function saveSymbolSettings() {
+            if (!activeSymbolLayerKey) return;
+            const values = {
+                fillColor: document.getElementById("symbolFillColor").value,
+                strokeColor: document.getElementById("symbolStrokeColor").value,
+                weight: Number(document.getElementById("symbolLineWeight").value),
+                fillOpacity: Number(document.getElementById("symbolFillOpacity").value),
+                icon: document.getElementById("symbolPointIcon").value
+            };
+            if (activeCustomSymbolId) {
+                const item = customMapLayers.find(function(layer){return layer.id===activeCustomSymbolId;});
+                if (item) {
+                    item.symbolOverride = values;
+                    applyCustomSymbol(item);
+                }
+            } else {
+                symbolOverrides[activeSymbolLayerKey] = values;
+                try { localStorage.setItem("girirejoSymbolOverrides", JSON.stringify(symbolOverrides)); } catch (error) {}
+                applySymbolToLayer(activeSymbolLayerKey);
+            }
+            closeSymbolSettings();
+        }
+
+        function resetSymbolSettings() {
+            if (!activeSymbolLayerKey) return;
+            if (activeCustomSymbolId) {
+                const item = customMapLayers.find(function(layer){return layer.id===activeCustomSymbolId;});
+                if (item) { item.symbolOverride = null; item.layer.setStyle(item.color); }
+            } else {
+                delete symbolOverrides[activeSymbolLayerKey];
+                try { localStorage.setItem("girirejoSymbolOverrides", JSON.stringify(symbolOverrides)); } catch (error) {}
+                applySymbolToLayer(activeSymbolLayerKey);
+            }
+            openSymbolSettings(activeSymbolLayerKey, activeCustomSymbolId);
+        }
+
+        function applyStyleRecursively(target, style) {
+            if (!target) return;
+            if (typeof target.setStyle === "function") target.setStyle(style);
+            if (typeof target.eachLayer === "function") {
+                target.eachLayer(function(child){ applyStyleRecursively(child, style); });
+            }
+        }
+
+        function applySymbolToLayer(layerKey) {
+            const override = getSymbolOverride(layerKey);
+            const target = layerKey === "persil" ? persilFeatureLayer :
+                (facilityKeys.includes(layerKey) ? facilityMarkerLayers[layerKey] : layers[layerKey]);
+            if (!target) return;
+            if (facilityKeys.includes(layerKey)) {
+                const style = facilityStyles[layerKey];
+                if (override.fillColor) style.color = override.fillColor;
+                if (override.icon) style.icon = override.icon;
+                target.eachLayer(function(marker) {
+                    if (marker.setIcon) marker.setIcon(createFacilityIcon(layerKey));
+                });
+            } else if (override.fillColor) {
+                applyStyleRecursively(target, {
+                    color: override.strokeColor || "#59665A",
+                    fillColor: override.fillColor,
+                    weight: override.weight || 1,
+                    opacity: 1,
+                    fillOpacity: Number(override.fillOpacity || 0) / 100
+                });
+            } else {
+                // Muat ulang gaya default per fitur agar kategori warna kembali normal.
+                if (layerKey === "persil" && persilFeatureLayer) {
+                    persilFeatureLayer.setStyle(getPersilStyle);
+                } else if (layers[layerKey]) {
+                    layers[layerKey].eachLayer(function(groupLayer) {
+                        if (groupLayer.setStyle) groupLayer.setStyle(baseStyleFunctions[layerKey]);
+                    });
+                }
+            }
+        }
+
+        function applyCustomSymbol(item) {
+            const v = item.symbolOverride;
+            if (!v) return;
+            applyStyleRecursively(item.layer, {
+                color:v.strokeColor, fillColor:v.fillColor, weight:v.weight,
+                opacity:1, fillOpacity:v.fillOpacity/100
+            });
+        }
+
         function getBoundaryStyle() {
+            const v = getSymbolOverride("batas");
             return {
-                color: "#285438",
-                weight: 3,
+                color: v.strokeColor || "#285438",
+                weight: v.weight || 3,
                 opacity: 1,
-                fillColor: "#8BAA78",
-                fillOpacity: 0.06
+                fillColor: v.fillColor || "#8BAA78",
+                fillOpacity: v.fillColor ? Number(v.fillOpacity)/100 : 0.06
             };
         }
 
@@ -2673,13 +2898,14 @@
                 "bangunan pertahanan dan keamanan": "#9EAD7A",
                 "bangunan utilitas": "#AAB7C4"
             };
-            const color = colors[category] || "#C8C8C8";
+            const v = getSymbolOverride("tutupan");
+            const color = v.fillColor || colors[category] || "#C8C8C8";
             return {
-                color: "#59665A",
-                weight: 0.7,
+                color: v.strokeColor || "#59665A",
+                weight: v.weight || 0.7,
                 opacity: 0.9,
                 fillColor: color,
-                fillOpacity: 1
+                fillOpacity: v.fillColor ? Number(v.fillOpacity)/100 : 1
             };
         }
 
@@ -2690,13 +2916,14 @@
                 2: "#E9C46A", // nilai tanah sedang
                 3: "#D9534F"  // nilai tanah tinggi
             };
-            const color = colors[score] || "#BDBDBD";
+            const v = getSymbolOverride("znt");
+            const color = v.fillColor || colors[score] || "#BDBDBD";
             return {
-                color: "#555555",
-                weight: 1.2,
+                color: v.strokeColor || "#555555",
+                weight: v.weight || 1.2,
                 opacity: 0.9,
                 fillColor: color,
-                fillOpacity: 0.62
+                fillOpacity: v.fillColor ? Number(v.fillOpacity)/100 : 0.62
             };
         }
 
@@ -2840,6 +3067,11 @@
             ).trim().toLowerCase();
 
             // Palet warna lembut agar batas bidang tetap jelas di atas citra satelit.
+            const v = getSymbolOverride("persil");
+            if (v.fillColor) {
+                return {color:v.strokeColor || "#276678", weight:v.weight || 1.2, opacity:0.95,
+                    fillColor:v.fillColor, fillOpacity:Number(v.fillOpacity)/100};
+            }
             if (status === "bidang terdaftar") {
                 return {
                     color: "#276678",
@@ -2919,13 +3151,16 @@
 
             const style = facilityStyles[layerKey];
 
+            const override = getSymbolOverride(layerKey);
+            const markerColor = override.fillColor || style.color;
+            const markerIcon = override.icon || style.icon;
             return L.divIcon({
                 className: "facility-div-icon",
                 html:
                     '<div class="facility-marker" style="background:' +
-                    style.color +
+                    markerColor +
                     '"><span>' +
-                    style.icon +
+                    markerIcon +
                     '</span></div>',
                 iconSize: [36, 36],
                 iconAnchor: [18, 34],
@@ -2949,6 +3184,9 @@
                 const data = await getGeoJSONData(layerKey);
 
                 const style = facilityStyles[layerKey];
+                const override = getSymbolOverride(layerKey);
+                if (override.fillColor) style.color = override.fillColor;
+                if (override.icon) style.icon = override.icon;
 
                 facilityMarkerLayers[layerKey] = L.geoJSON(data, {
 
@@ -4284,6 +4522,7 @@
                         '<input type="checkbox" checked onchange="toggleCustomLayer(\'' + item.id + '\',this.checked)" aria-label="Tampilkan layer">' +
                         '<span style="width:11px;height:11px;border-radius:50%;background:' + item.color + ';flex-shrink:0"></span>' +
                         '<label style="overflow-wrap:anywhere">' + escapeHTML(item.name) + ' <small>(' + item.count + ')</small></label>' +
+                        '<button type="button" class="symbol-settings-button" title="Atur simbologi" onclick="openSymbolSettings(\'custom\',\'' + item.id + '\')">⚙</button>' +
                         '<button type="button" class="zoom-layer-button" title="Zoom ke layer" onclick="zoomToCustomLayer(\'' + item.id + '\')">Zoom</button>' +
                         '<button type="button" class="custom-layer-delete" title="Hapus layer" aria-label="Hapus layer ' + escapeHTML(item.name) + '" onclick="removeCustomLayer(\'' + item.id + '\')">×</button>' +
                         '</div></div>';
