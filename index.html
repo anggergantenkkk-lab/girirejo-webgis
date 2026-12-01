@@ -2133,6 +2133,20 @@
             }, 850);
         }
 
+        // Tombol spasi juga dapat digunakan untuk masuk dari halaman pembuka
+        document.addEventListener("keydown", function(event) {
+            const welcomeScreen = document.getElementById("welcomeScreen");
+            if (
+                event.code === "Space" &&
+                welcomeScreen &&
+                !welcomeScreen.classList.contains("hide") &&
+                welcomeScreen.style.display !== "none"
+            ) {
+                event.preventDefault();
+                if (!event.repeat) enterWebGIS();
+            }
+        });
+
 
         // =========================================
         // PROFIL WILAYAH
