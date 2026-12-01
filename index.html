@@ -1490,7 +1490,7 @@
                     <option value="persil">Persil</option>
                     <option value="znt">Zona Nilai Tanah (ZNT)</option>
                 </select>
-                <label class="redesign-label" id="attributeSearchFieldLabel" for="attributeValueInput">Jenis Tutupan Lahan / kata kunci</label>
+                <label class="redesign-label" id="attributeSearchFieldLabel" for="attributeValueInput">Jenis Tutupan Lahan</label>
                 <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Sawah, Pekarangan, Kebun Campuran">
                 <select class="redesign-select" id="persilStatusSelect" style="display:none;margin-top:7px;">
                     <option value="">Semua Status Persil</option>
@@ -3273,7 +3273,21 @@
             entries.forEach(function(entry) {
 
                 const fieldName = entry[0];
-                const fieldValue = entry[1];
+                let fieldValue = entry[1];
+
+                // Pada popup Persil, tampilkan status sebagai teks langsung
+                // tanpa label kolom "STATUS".
+                if (isPersilFeature && normalizeField(fieldName) === "status") {
+                    const rawStatus = String(fieldValue || "").trim().toLowerCase();
+                    const statusText = rawStatus === "bidang terdaftar"
+                        ? "Terdaftar"
+                        : rawStatus === "belum terdaftar"
+                            ? "Belum Terdaftar"
+                            : fieldValue;
+                    html += '<tr><td colspan="2" style="font-weight:bold;color:#285438;">' +
+                        escapeHTML(statusText) + '</td></tr>';
+                    return;
+                }
 
                 html += "<tr>";
                 html += "<td>";
@@ -3574,7 +3588,9 @@
             if (attributeSearchFieldLabel) {
                 attributeSearchFieldLabel.textContent = isPersil
                     ? "Status Persil"
-                    : "Jenis Tutupan Lahan / kata kunci";
+                    : attributeLayerSelect.value === "tutupan"
+                        ? "Jenis Tutupan Lahan"
+                        : "Kata Kunci Pencarian";
                 attributeSearchFieldLabel.htmlFor = isPersil ? "persilStatusSelect" : "attributeValueInput";
             }
         }
