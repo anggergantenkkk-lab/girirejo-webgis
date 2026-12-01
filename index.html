@@ -1494,11 +1494,15 @@
                 <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Sawah, Pekarangan, Kebun Campuran">
                 <div id="persilAreaFilters" style="display:none;margin-top:12px;padding:11px;background:#f3f7f1;border:1px solid #dce8dc;border-radius:8px;">
                     <div class="redesign-label" style="margin-bottom:8px;">FILTER LUAS PERSIL (m²)</div>
-                    <label class="redesign-label" for="areaLessThanInput">Luas kurang dari (m²)</label>
-                    <input class="redesign-input" type="number" id="areaLessThanInput" min="0" step="0.01" placeholder="Contoh: 500">
-                    <label class="redesign-label" for="areaGreaterThanInput" style="margin-top:9px;">Luas lebih dari (m²)</label>
+                    <label class="redesign-label" for="areaGreaterThanInput">Luas lebih dari (m²)</label>
                     <input class="redesign-input" type="number" id="areaGreaterThanInput" min="0" step="0.01" placeholder="Contoh: 100">
+                    <label class="redesign-label" for="areaLessThanInput" style="margin-top:9px;">Luas kurang dari (m²)</label>
+                    <input class="redesign-input" type="number" id="areaLessThanInput" min="0" step="0.01" placeholder="Contoh: 500">
                     <p class="redesign-help" style="margin-top:7px;">Isi salah satu atau keduanya. Jika keduanya diisi, hasil berada di antara kedua batas tersebut.</p>
+                    <div id="persilAreaResults" style="display:none;margin-top:10px;padding-top:9px;border-top:1px solid #dce8dc;">
+                        <div class="redesign-label" style="margin-bottom:7px;">PILIH HASIL PERSIL</div>
+                        <div id="persilAreaResultsList" style="display:grid;gap:6px;max-height:220px;overflow-y:auto;"></div>
+                    </div>
                 </div>
                 <button class="redesign-action" onclick="searchFeatureByAttribute()">Cari Objek</button>
                 <button class="toolbar-button" style="width:100%;margin-top:7px;" onclick="clearAttributeSearch()">Hapus Hasil Pencarian</button>
@@ -3539,6 +3543,7 @@
         }
 
         let attributeSearchHighlight = null;
+        let attributeSearchMatches = [];
 
         const attributeLayerSelect = document.getElementById("attributeLayerSelect");
         const persilAreaFilters = document.getElementById("persilAreaFilters");
@@ -3559,7 +3564,31 @@
                 map.removeLayer(attributeSearchHighlight);
                 attributeSearchHighlight = null;
             }
+            attributeSearchMatches = [];
+            const resultBox = document.getElementById("persilAreaResults");
+            const resultList = document.getElementById("persilAreaResultsList");
+            if (resultBox) resultBox.style.display = "none";
+            if (resultList) resultList.innerHTML = "";
             document.getElementById("attributeSearchStatus").textContent = "Hasil pencarian dibersihkan.";
+        }
+
+        function selectAttributeSearchResult(index) {
+            const item = attributeSearchMatches[index];
+            if (!item) return;
+            const feature = item.feature;
+            const layer = L.geoJSON(feature, {
+                style: {color:"#123d28",weight:3,fillColor:"#ffe66d",fillOpacity:0.78},
+                pointToLayer: function(f, latlng) {
+                    return L.circleMarker(latlng,{radius:9,color:"#163d25",weight:3,fillColor:"#ffe66d",fillOpacity:1});
+                }
+            });
+            const bounds = layer.getBounds();
+            if (bounds.isValid()) {
+                map.fitBounds(bounds.pad(0.2), {maxZoom:19});
+                map.once("moveend", function() {
+                    map.openPopup(createFeaturePopup(layerTitles[item.key], feature, index), bounds.getCenter());
+                });
+            }
         }
 
         async function searchFeatureByAttribute() {
@@ -3620,10 +3649,39 @@
                     });
                 });
                 if (attributeSearchHighlight) map.removeLayer(attributeSearchHighlight);
+                const resultBox = document.getElementById("persilAreaResults");
+                const resultList = document.getElementById("persilAreaResultsList");
+                if (resultBox) resultBox.style.display = "none";
+                if (resultList) resultList.innerHTML = "";
+
                 if (!matches.length) {
-                    status.textContent = "Tidak ditemukan objek dengan kata kunci tersebut pada " + layerTitles[key] + ".";
+                    attributeSearchMatches = [];
+                    status.textContent = "Tidak ditemukan objek dengan kata kunci atau filter tersebut pada " + layerTitles[key] + ".";
                     return;
                 }
+
+                // Simpan hasil pencarian agar setiap opsi dapat dipilih untuk
+                // memusatkan peta dan membuka informasi bidang terkait.
+                attributeSearchMatches = matches.map(function(feature) {
+                    return {key:key, feature:feature, area:turf.area(feature)};
+                });
+
+                // Tampilkan daftar pilihan di bawah filter ketika hasil lebih dari satu.
+                if (key === "persil" && matches.length > 1 && resultBox && resultList) {
+                    resultBox.style.display = "block";
+                    resultList.innerHTML = matches.map(function(feature, index) {
+                        const area = turf.area(feature);
+                        const statusPersil = feature.properties && feature.properties.STATUS
+                            ? String(feature.properties.STATUS) : "Status tidak tersedia";
+                        return '<button type="button" class="toolbar-button" ' +
+                            'style="width:100%;text-align:left;white-space:normal;line-height:1.45;" ' +
+                            'onclick="selectAttributeSearchResult(' + index + ')">' +
+                            '<strong>Persil ' + (index + 1).toLocaleString("id-ID") + '</strong><br>' +
+                            '<span>' + area.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2}) +
+                            ' m² • ' + escapeHTML(statusPersil) + '</span></button>';
+                    }).join("");
+                }
+
                 const oldToggle = document.getElementById(key);
                 if (!oldToggle.checked) {
                     oldToggle.checked = true;
@@ -3652,7 +3710,7 @@
                 status.textContent = matches.length.toLocaleString("id-ID") + " objek ditemukan pada " + layerTitles[key] +
                     (key === "tutupan" ? " berdasarkan atribut jenis." : key === "persil" && (maxArea !== null || minArea !== null)
                         ? " berdasarkan kata kunci dan/atau filter luas persil (m²)." : " berdasarkan atribut data.") +
-                    " Peta diarahkan ke hasil pencarian.";
+                    (key === "persil" && matches.length > 1 ? " Pilih salah satu persil pada daftar di bawah filter untuk melihat lokasinya." : " Peta diarahkan ke hasil pencarian.");
             } catch (error) {
                 console.error("Pencarian atribut gagal:", error);
                 status.textContent = "Pencarian gagal: " + error.message;
