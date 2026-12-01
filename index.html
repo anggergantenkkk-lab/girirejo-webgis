@@ -2731,9 +2731,12 @@
         // Pengaturan simbologi yang dapat diubah pengguna.
         const symbolOverrides = {};
         try {
-            Object.assign(symbolOverrides, JSON.parse(localStorage.getItem("girirejoSymbolOverrides") || "{}"));
+            // Pulihkan simbologi bawaan setelah masalah warna putih pada layer.
+            // Pengaturan lama yang tersimpan di browser dibersihkan satu kali;
+            // setelah ini pengguna dapat mengatur simbologi kembali dari tombol gear.
+            localStorage.removeItem("girirejoSymbolOverrides");
         } catch (error) {
-            console.warn("Pengaturan simbologi tersimpan tidak dapat dibaca.", error);
+            console.warn("Pengaturan simbologi lama tidak dapat dibersihkan.", error);
         }
         let activeSymbolLayerKey = null;
         let activeCustomSymbolId = null;
