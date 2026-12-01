@@ -100,6 +100,15 @@
             transform: translateY(-3px);
         }
 
+
+        .welcome-access-actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 14px}
+        #welcomeGoogleLoginBtn{border:2px solid #e2bd68;background:#e2bd68;color:#173b29;padding:15px 28px;border-radius:7px;font-size:14px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.25s}
+        #welcomeGoogleLoginBtn:hover{background:#fff;border-color:#fff;transform:translateY(-2px)}
+        #enterButton{border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.12);color:#fff;padding:15px 28px;border-radius:7px;font-size:14px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.25s}
+        #enterButton:hover{background:#fff;color:#315b38;transform:translateY(-2px)}
+        .welcome-login-message{font-size:12px!important;color:rgba(255,255,255,.86)!important;margin:0 auto!important;line-height:1.5!important}
+        @media(max-width:520px){.welcome-access-actions{flex-direction:column;gap:9px}.welcome-access-actions button{width:min(100%,290px)}}
+
         .welcome-footer {
             position: absolute;
             bottom: 22px;
@@ -2078,9 +2087,11 @@
                 informasi pendukung pertanahan lainnya.
             </p>
 
-            <button id="enterButton" onclick="enterWebGIS()">
-                MASUK KE WEBGIS &nbsp; →
-            </button>
+            <div class="welcome-access-actions">
+                <button id="welcomeGoogleLoginBtn" type="button">MASUK DENGAN GOOGLE</button>
+                <button id="enterButton" type="button" onclick="enterWebGIS()">MASUK SEBAGAI TAMU</button>
+            </div>
+            <p id="welcomeLoginMessage" class="welcome-login-message" aria-live="polite">Login untuk mengajukan data, atau masuk sebagai tamu untuk melihat peta.</p>
         </div>
 
         <div class="welcome-footer">
@@ -2850,19 +2861,8 @@
             }, 850);
         }
 
-        // Tombol spasi juga dapat digunakan untuk masuk dari halaman pembuka
-        document.addEventListener("keydown", function(event) {
-            const welcomeScreen = document.getElementById("welcomeScreen");
-            if (
-                event.code === "Space" &&
-                welcomeScreen &&
-                !welcomeScreen.classList.contains("hide") &&
-                welcomeScreen.style.display !== "none"
-            ) {
-                event.preventDefault();
-                if (!event.repeat) enterWebGIS();
-            }
-        });
+        // Pengunjung memilih secara jelas: login Google atau masuk sebagai tamu.
+        // Shortcut spasi global dihapus agar halaman pembuka tidak terlewati tanpa pilihan.
 
 
         // =========================================
@@ -5404,6 +5404,23 @@
         try { await signInWithPopup(auth, provider); say("accountMessage","Login berhasil."); }
         catch (error) { console.error(error); say("accountMessage","Login gagal: " + (error.code || error.message)); }
       }
+
+      el("welcomeGoogleLoginBtn").addEventListener("click", async () => {
+        const button = el("welcomeGoogleLoginBtn");
+        button.disabled = true;
+        button.textContent = "MENGHUBUNGKAN...";
+        say("welcomeLoginMessage","Silakan pilih akun Google untuk masuk ke WEBGIS.");
+        try {
+          await signInWithPopup(auth, provider);
+          say("welcomeLoginMessage","Login berhasil. Membuka WEBGIS...");
+          window.enterWebGIS();
+        } catch(error) {
+          console.error(error);
+          say("welcomeLoginMessage","Login belum berhasil: " + (error.code || error.message) + ". Kamu masih bisa masuk sebagai tamu.");
+          button.disabled = false;
+          button.textContent = "COBA LOGIN GOOGLE LAGI";
+        }
+      });
 
       onAuthStateChanged(auth, user => {
         activeUser = user;
