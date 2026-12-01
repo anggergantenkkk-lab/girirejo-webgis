@@ -2545,7 +2545,34 @@
             html += '</div>';
 
             const properties = feature.properties || {};
-            const entries = Object.entries(properties);
+            let entries = Object.entries(properties);
+
+            // Penyesuaian tampilan atribut khusus popup Tutupan Lahan.
+            if (String(layerTitle).toLowerCase().includes("tutupan lahan")) {
+                entries = entries
+                    .filter(function(entry) {
+                        return String(entry[0]).toLowerCase() !== "luas_m2";
+                    })
+                    .map(function(entry) {
+                        const fieldName = String(entry[0]).toLowerCase();
+                        let displayName = entry[0];
+                        let displayValue = entry[1];
+
+                        if (fieldName === "pl") {
+                            displayName = "Penggunaan Lahan";
+                        } else if (fieldName === "jenis_bang") {
+                            displayName = "Jenis Bangunan";
+                        } else if (fieldName === "luas_ha" &&
+                                   displayValue !== null &&
+                                   displayValue !== undefined &&
+                                   displayValue !== "" &&
+                                   Number.isFinite(Number(displayValue))) {
+                            displayValue = Number(displayValue).toFixed(2);
+                        }
+
+                        return [displayName, displayValue];
+                    });
+            }
 
             if (entries.length === 0) {
 
