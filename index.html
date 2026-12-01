@@ -965,6 +965,77 @@
             #map { min-width:320px; }
         }
 
+        
+        /* PETA MEMENUHI LEBAR LAYAR: PANEL MENJADI OVERLAY */
+        .main-container {
+            position:relative;
+            width:100%;
+            height:calc(100vh - 113px);
+            min-height:300px;
+            overflow:hidden;
+        }
+        #map {
+            position:absolute;
+            inset:0;
+            width:100%;
+            height:100%;
+            min-width:0;
+            z-index:1;
+        }
+        #searchPanel {
+            position:absolute;
+            top:10px;
+            left:10px;
+            width:285px;
+            min-width:0;
+            max-height:calc(100% - 20px);
+            padding:0;
+            overflow:visible;
+            background:transparent;
+            border:0;
+            box-shadow:none;
+            z-index:410;
+            pointer-events:none;
+        }
+        #searchPanel > section,
+        #searchPanel > #searchToolsContent {
+            width:100%;
+            max-height:calc(100vh - 150px);
+            overflow-y:auto;
+            background:#fff;
+            border:1px solid #dfe7dc;
+            border-radius:7px;
+            box-shadow:0 4px 16px rgba(0,0,0,.2);
+            pointer-events:auto;
+        }
+        #searchPanel > #searchToolsContent { padding:16px 14px; }
+        #searchPanel > section { padding:14px 12px; }
+        #searchPanel > section[hidden],
+        #searchPanel > #searchToolsContent[hidden] { display:none !important; }
+        #rightLayerPanel {
+            position:absolute;
+            top:10px;
+            right:10px;
+            width:285px;
+            min-width:0;
+            max-height:calc(100% - 20px);
+            overflow-y:auto;
+            background:#fff;
+            border:1px solid #dfe7dc;
+            border-radius:7px;
+            box-shadow:0 4px 16px rgba(0,0,0,.2);
+            z-index:410;
+        }
+        @media (max-width:650px) {
+            body { overflow:hidden; }
+            header { height:58px; }
+            .main-toolbar { height:46px; min-height:46px; }
+            .main-container { height:calc(100vh - 104px); overflow:hidden; }
+            #searchPanel { left:6px; top:6px; width:min(285px, calc(100vw - 12px)); }
+            #rightLayerPanel { right:6px; top:6px; width:min(250px, calc(100vw - 12px)); }
+            #map { min-width:0; }
+        }
+
     </style>
 </head>
 
