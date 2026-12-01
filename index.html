@@ -2616,8 +2616,18 @@
             znt: getZNTStyle
         };
 
-        // Efek hover untuk seluruh polygon: warna berubah sementara
-        // saat kursor diarahkan, lalu kembali ke warna asli saat kursor keluar.
+        // Menyimpan satu polygon yang sedang di-hover agar style sebelumnya
+        // selalu dipulihkan, termasuk ketika beberapa polygon saling bertumpuk.
+        let activeHoverPolygon = null;
+
+        function resetActivePolygonHover() {
+            if (activeHoverPolygon) {
+                activeHoverPolygon.layer.setStyle(activeHoverPolygon.originalStyle);
+                activeHoverPolygon = null;
+            }
+        }
+
+        // Efek hover untuk seluruh polygon.
         function createPolygonHoverHandler(styleFunction) {
             return function(feature, layer) {
                 if (!feature.geometry ||
@@ -2630,6 +2640,17 @@
                 layer.on({
                     mouseover: function(event) {
                         const target = event.target;
+
+                        // Pulihkan polygon sebelumnya sebelum menyorot polygon baru.
+                        if (activeHoverPolygon && activeHoverPolygon.layer !== target) {
+                            resetActivePolygonHover();
+                        }
+
+                        activeHoverPolygon = {
+                            layer: target,
+                            originalStyle: originalStyle
+                        };
+
                         target.setStyle({
                             color: "#E65100",
                             weight: 3,
@@ -2637,13 +2658,17 @@
                             fillColor: "#FFD54F",
                             fillOpacity: 0.78
                         });
+
                         if (target.getElement()) {
                             target.getElement().style.cursor = "pointer";
                         }
-                        if (target.bringToFront) target.bringToFront();
                     },
                     mouseout: function(event) {
-                        event.target.setStyle(originalStyle);
+                        // Jangan sampai event mouseout polygon lama menghapus
+                        // sorotan polygon lain yang sedang aktif.
+                        if (activeHoverPolygon && activeHoverPolygon.layer === event.target) {
+                            resetActivePolygonHover();
+                        }
                     }
                 });
 
@@ -2654,6 +2679,9 @@
                 });
             };
         }
+
+        // Pengaman tambahan: pulihkan warna saat kursor keluar dari area peta.
+        map.getContainer().addEventListener("mouseleave", resetActivePolygonHover);
 
         async function loadBaseLayer(layerKey) {
             const group = layers[layerKey];
