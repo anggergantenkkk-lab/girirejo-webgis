@@ -1741,25 +1741,25 @@
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-tutupan',this)">Lihat Legenda</button>
                 </div>
                 <label class="redesign-label" for="opacity-tutupan">Transparansi</label>
-                <input class="redesign-opacity" id="opacity-tutupan" type="range" min="0" max="100" value="85" oninput="setOpacity('tutupan',this.value);document.getElementById('opacity-value-tutupan').textContent=this.value+'%'">
-                <div class="redesign-opacity-caption"><span>Transparan</span><strong id="opacity-value-tutupan">85%</strong><span>Pekat</span></div>
+                <input class="redesign-opacity" id="opacity-tutupan" type="range" min="0" max="100" value="100" oninput="setOpacity('tutupan',this.value);document.getElementById('opacity-value-tutupan').textContent=this.value+'%'">
+                <div class="redesign-opacity-caption"><span>Transparan</span><strong id="opacity-value-tutupan">100%</strong><span>Pekat</span></div>
                 <div class="redesign-legend" id="legend-tutupan">
-                    <div class="legend-item"><span class="legend-color" style="background:#F21D20"></span>Jalan</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#B7FF9B"></span>Kebun Campuran</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#49D500"></span>Permukaan/Lapangan Diperkeras</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#FFC5B7"></span>Bangunan Hunian</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#CECECE"></span>Pekarangan</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#E8F5E2"></span>Sawah</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#66FFFF"></span>Sungai</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#FFFF80"></span>Tegalan/Ladang</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#FFAD83"></span>Bangunan Industri</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#E3AEBB"></span>Bangunan Kesehatan</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#E4D2A5"></span>Bangunan Pendidikan</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#F9C1D4"></span>Perdagangan dan Jasa</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#AAA1B9"></span>Bangunan Peribadatan</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#C49A7D"></span>Bangunan Perkantoran</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#BDBD6D"></span>Pertahanan dan Keamanan</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#E0D0A3"></span>Bangunan Utilitas</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#B7B7B7"></span>Jalan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#76A96B"></span>Kebun Campuran</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#969696"></span>Permukaan/Lapangan Diperkeras</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E6A1A1"></span>Bangunan Hunian</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#C6D6A3"></span>Pekarangan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#D7E8A3"></span>Sawah</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#6EC6E8"></span>Sungai</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#F2D36B"></span>Tegalan/Ladang</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#B59ACB"></span>Bangunan Industri</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E7A6C8"></span>Bangunan Kesehatan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#F3D28B"></span>Bangunan Pendidikan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#F4B183"></span>Bangunan Perdagangan dan Jasa</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#B4A7D6"></span>Bangunan Peribadatan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#C9A27E"></span>Bangunan Perkantoran</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#9EAD7A"></span>Bangunan Pertahanan dan Keamanan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#AAB7C4"></span>Bangunan Utilitas</div>
                 </div>
             </div>
             <div class="redesign-layer">
@@ -2637,7 +2637,7 @@
                 weight: 0.7,
                 opacity: 0.9,
                 fillColor: color,
-                fillOpacity: 0.82
+                fillOpacity: 1
             };
         }
 
@@ -3008,7 +3008,7 @@
 
         function setOpacity(layer, value) {
             const opacity = Math.max(0, Math.min(100, Number(value))) / 100;
-            const fillBase = layer === "znt" ? 0.62 : (layer === "persil" ? 0.58 : 0.78);
+            const fillBase = layer === "znt" ? 0.62 : (layer === "persil" ? 0.58 : 1);
             const target = layer === "persil" ? persilFeatureLayer : layers[layer];
             if (!target) return;
             if (typeof target.setStyle === "function") {
