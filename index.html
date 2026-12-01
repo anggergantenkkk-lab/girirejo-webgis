@@ -1791,6 +1791,16 @@
                     <div class="legend-item"><span class="legend-color" style="background:#D9534F"></span>Nilai Tinggi / Lainnya</div>
                 </div>
             </div>
+
+            <div class="redesign-section" id="customLayerSection">
+                <div class="redesign-panel-title">TAMBAH LAYER</div>
+                <label class="redesign-label" for="customLayerFile">Pilih file KML atau SHP (ZIP)</label>
+                <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp" />
+                <button class="redesign-action" type="button" onclick="addCustomLayer()">＋ Tambahkan ke Peta</button>
+                <div class="redesign-help">KML dapat dipilih langsung. Shapefile harus dikemas dalam ZIP yang memuat .shp, .shx, dan .dbf; sertakan .prj untuk informasi proyeksi. File SHP tunggal belum didukung.</div>
+                <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
+                <div id="customLayerList"></div>
+            </div>
             <div class="redesign-help">Centang layer untuk menampilkan atau menyembunyikan data pada peta. Atur transparansi sesuai kebutuhan visualisasi.</div>
         </aside>
 
@@ -1972,6 +1982,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/shp-write@0.3.2/shpwrite.js"></script>
+    <script src="https://unpkg.com/shpjs@latest/dist/shp.min.js"></script>
+    <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
 
     <script>
         // =========================================
@@ -3998,6 +4010,139 @@
         }
 
 
+
+
+        // =========================================
+        // TAMBAH LAYER KML DAN SHAPEFILE (SHP ZIP)
+        // =========================================
+        const customMapLayers = [];
+        const customLayerColors = ["#8b5cf6", "#e8793e", "#0f9d8a", "#d9468f", "#64748b", "#ca8a04"];
+
+        async function addCustomLayer() {
+            const input = document.getElementById("customLayerFile");
+            const status = document.getElementById("customLayerStatus");
+            const file = input && input.files ? input.files[0] : null;
+
+            if (!file) {
+                status.textContent = "Pilih file KML atau ZIP Shapefile terlebih dahulu.";
+                return;
+            }
+
+            const extension = file.name.split(".").pop().toLowerCase();
+            status.textContent = "Sedang membaca " + file.name + "...";
+
+            try {
+                let parsed;
+                if (extension === "kml") {
+                    if (!window.toGeoJSON || typeof window.toGeoJSON.kml !== "function") {
+                        throw new Error("Pustaka pembaca KML belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
+                    }
+                    const xmlText = await file.text();
+                    const xml = new DOMParser().parseFromString(xmlText, "text/xml");
+                    if (xml.querySelector("parsererror")) throw new Error("Struktur file KML tidak valid.");
+                    parsed = window.toGeoJSON.kml(xml);
+                } else if (extension === "zip") {
+                    if (typeof window.shp !== "function") {
+                        throw new Error("Pustaka pembaca Shapefile belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
+                    }
+                    parsed = await window.shp(await file.arrayBuffer());
+                } else {
+                    throw new Error("Format tidak didukung. Pilih file .kml atau .zip Shapefile.");
+                }
+
+                const collections = [];
+                if (parsed && parsed.type === "FeatureCollection") {
+                    collections.push({name: file.name.replace(/\.[^.]+$/, ""), data: parsed});
+                } else if (parsed && typeof parsed === "object") {
+                    Object.keys(parsed).forEach(function(name) {
+                        if (parsed[name] && parsed[name].type === "FeatureCollection") {
+                            collections.push({name: name, data: parsed[name]});
+                        }
+                    });
+                }
+                if (!collections.length) throw new Error("Tidak ditemukan data fitur yang dapat ditampilkan di dalam file.");
+
+                collections.forEach(function(item) {
+                    const featureCount = Array.isArray(item.data.features) ? item.data.features.length : 0;
+                    if (!featureCount) return;
+                    const color = customLayerColors[customMapLayers.length % customLayerColors.length];
+                    const leafletLayer = L.geoJSON(item.data, {
+                        style: function() {
+                            return {color: color, weight: 2, opacity: 0.95, fillColor: color, fillOpacity: 0.28};
+                        },
+                        pointToLayer: function(feature, latlng) {
+                            return L.circleMarker(latlng, {
+                                radius: 6, color: color, weight: 2, fillColor: color, fillOpacity: 0.9
+                            });
+                        },
+                        onEachFeature: function(feature, layer) {
+                            const props = feature.properties || {};
+                            const rows = Object.keys(props).map(function(key) {
+                                const value = props[key];
+                                return "<tr><td><strong>" + escapeHTML(String(key)) + "</strong></td><td>" +
+                                    escapeHTML(value === null || value === undefined ? "" : String(value)) + "</td></tr>";
+                            }).join("");
+                            if (rows) layer.bindPopup("<div style='max-height:280px;overflow:auto'><table class='popup-table'>" + rows + "</table></div>");
+                        }
+                    }).addTo(map);
+
+                    customMapLayers.push({
+                        id: "custom-layer-" + Date.now() + "-" + customMapLayers.length,
+                        name: item.name || file.name,
+                        color: color,
+                        count: featureCount,
+                        layer: leafletLayer
+                    });
+                });
+
+                if (!customMapLayers.length) throw new Error("File tidak berisi fitur yang bisa ditampilkan.");
+                renderCustomLayerList();
+                const added = customMapLayers.slice(-collections.length);
+                const bounds = L.featureGroup(added.map(function(item) { return item.layer; })).getBounds();
+                if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), {maxZoom: 18});
+                status.textContent = "Berhasil menambahkan " + added.length + " layer dari " + file.name + ".";
+                input.value = "";
+            } catch (error) {
+                console.error("Gagal menambahkan layer:", error);
+                status.textContent = "Gagal menambahkan layer: " + error.message;
+            }
+        }
+
+        function renderCustomLayerList() {
+            const container = document.getElementById("customLayerList");
+            if (!container) return;
+            if (!customMapLayers.length) {
+                container.innerHTML = "";
+                return;
+            }
+            container.innerHTML = '<div class="redesign-label">LAYER TAMBAHAN</div>' +
+                customMapLayers.map(function(item) {
+                    return '<div class="redesign-layer" style="padding:8px;margin-bottom:7px">' +
+                        '<div class="redesign-layer-head">' +
+                        '<input type="checkbox" checked onchange="toggleCustomLayer(\'' + item.id + '\',this.checked)" aria-label="Tampilkan layer">' +
+                        '<span style="width:11px;height:11px;border-radius:50%;background:' + item.color + ';flex-shrink:0"></span>' +
+                        '<label style="overflow-wrap:anywhere">' + escapeHTML(item.name) + ' <small>(' + item.count + ')</small></label>' +
+                        '<button type="button" class="legend-toggle" onclick="removeCustomLayer(\'' + item.id + '\')">Hapus</button>' +
+                        '</div></div>';
+                }).join("");
+        }
+
+        function toggleCustomLayer(id, visible) {
+            const item = customMapLayers.find(function(layer) { return layer.id === id; });
+            if (!item) return;
+            if (visible && !map.hasLayer(item.layer)) item.layer.addTo(map);
+            if (!visible && map.hasLayer(item.layer)) map.removeLayer(item.layer);
+        }
+
+        function removeCustomLayer(id) {
+            const index = customMapLayers.findIndex(function(item) { return item.id === id; });
+            if (index < 0) return;
+            const item = customMapLayers[index];
+            if (map.hasLayer(item.layer)) map.removeLayer(item.layer);
+            customMapLayers.splice(index, 1);
+            renderCustomLayerList();
+            document.getElementById("customLayerStatus").textContent = "Layer " + item.name + " telah dihapus dari tampilan peta.";
+        }
 
         // =========================================
         // POSISI AWAL PETA
