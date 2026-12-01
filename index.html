@@ -2315,7 +2315,91 @@
             }
         }
 
-</style>
+
+        /* PENYEMPURNAAN PANEL DIGITASI & DOWNLOAD */
+        #searchPanel #digitasiDownloadPanel {
+            padding: 15px 13px 18px;
+            background: linear-gradient(180deg,#ffffff 0%,#fbfcf9 100%);
+        }
+        #digitasiDownloadPanel .digitasi-panel-header {
+            color:#214d35;
+            font-size:15px;
+            padding:2px 1px 13px;
+            margin-bottom:15px;
+            border-bottom:2px solid #e3ebdf;
+        }
+        #digitasiDownloadPanel .digitasi-close {
+            width:30px;height:30px;border-radius:50%;
+            background:#eef4ed;color:#315b3b;font-size:22px;
+            display:inline-flex;align-items:center;justify-content:center;
+        }
+        #digitasiDownloadPanel .digitasi-close:hover { background:#dce9d9; }
+        #digitasiDownloadPanel .digitasi-panel-grid { gap:13px 10px; }
+        #digitasiDownloadPanel .digitasi-control {
+            padding:10px;
+            border:1px solid #e3eae0;
+            border-radius:9px;
+            background:#fff;
+            box-shadow:0 2px 7px rgba(35,70,43,.045);
+        }
+        #digitasiDownloadPanel .digitasi-control > label {
+            color:#315b3b;font-size:11px;letter-spacing:.15px;
+            margin-bottom:8px;
+        }
+        #digitasiDownloadPanel .digitasi-static-value,
+        #digitasiDownloadPanel .digitasi-select,
+        #digitasiDownloadPanel .digitasi-count {
+            min-height:39px;border-radius:7px;
+        }
+        #digitasiDownloadPanel .digitasi-static-value {
+            background:#f3f7f1;border-color:#e0e9dc;
+        }
+        #digitasiDownloadPanel .digitasi-shapes {
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:8px;
+        }
+        #digitasiDownloadPanel .digitasi-shapes button {
+            min-height:42px;padding:8px 6px;
+            border:1px solid #d7e3d3;border-radius:7px;
+            background:#f5f8f3;color:#285438;
+            font-size:11px;transition:background .18s,border-color .18s,transform .18s;
+        }
+        #digitasiDownloadPanel .digitasi-shapes button:hover {
+            background:#e8f1e5;border-color:#8eae8c;transform:translateY(-1px);
+        }
+        #digitasiDownloadPanel .digitasi-actions { gap:8px; }
+        #digitasiDownloadPanel .digitasi-actions button {
+            min-height:42px;padding:8px 6px;border-radius:7px;
+            font-size:11px;line-height:1.35;
+        }
+        #digitasiDownloadPanel .digitasi-actions button:first-child {
+            background:#edf4eb;color:#285438;border-color:#d3e2cf;
+        }
+        #digitasiDownloadPanel .digitasi-actions .digitasi-danger {
+            background:#fff5f2;color:#a33b30;border-color:#f0d5cf;
+        }
+        #digitasiDownloadPanel .digitasi-count {
+            background:#f3f7f1;border-color:#e0e9dc;padding:8px 12px;
+        }
+        #digitasiDownloadPanel .digitasi-count strong { color:#285438;font-size:19px; }
+        #digitasiDownloadPanel .digitasi-download-button {
+            min-height:43px;margin-top:1px;border-radius:7px;
+            background:linear-gradient(135deg,#285438,#39764b);
+            box-shadow:0 3px 8px rgba(40,84,56,.17);
+        }
+        #digitasiDownloadPanel .digitasi-download-button:hover {
+            background:linear-gradient(135deg,#1e452d,#2f6840);
+        }
+        #digitasiDownloadPanel .digitasi-note {
+            color:#738174;font-size:10px;line-height:1.55;margin-top:9px;
+        }
+        @media(max-width:600px) {
+            #searchPanel #digitasiDownloadPanel { padding:12px 10px 16px; }
+            #digitasiDownloadPanel .digitasi-control { padding:9px; }
+            #digitasiDownloadPanel .digitasi-shapes button { min-height:40px; }
+        }
+
+    </style>
 </head>
 
 <body>
@@ -2454,7 +2538,7 @@
                             <button type="button" onclick="startDrawing('polygon')" title="Gambar polygon">⬠ Polygon</button>
                             <button type="button" onclick="startDrawing('polyline')" title="Gambar garis">／ Garis</button>
                             <button type="button" onclick="startDrawing('marker')" title="Gambar titik">● Titik</button>
-                            <button type="button" onclick="startDrawing('rectangle')" title="Gambar Rectangle dengan dua titik">▭ Rectangle</button>
+                            <button type="button" onclick="startDrawing('rectangle')" title="Gambar Rectangle dengan tiga titik">▭ Rectangle</button>
                         </div>
                     </div>
                     <div class="digitasi-control digitasi-wide">
@@ -3566,9 +3650,36 @@
 
         // Rectangle dibuat dengan dua klik: sudut pertama dan sudut kedua.
         let rectangleFirstCorner = null;
+        let rectangleSecondCorner = null;
         let rectanglePreview = null;
         let rectangleClickHandler = null;
         let rectangleMoveHandler = null;
+
+        // Menghitung empat sudut rectangle berotasi dari tiga titik klik.
+        function getOrientedRectangleCorners(first, second, third) {
+            const zoom = map.getZoom();
+            const a = map.project(first, zoom);
+            const b = map.project(second, zoom);
+            const c = map.project(third, zoom);
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const lengthSquared = dx * dx + dy * dy;
+            if (lengthSquared < 1) return null;
+
+            const acx = c.x - a.x, acy = c.y - a.y;
+            const projectionFactor = (acx * dx + acy * dy) / lengthSquared;
+            const projectedX = a.x + projectionFactor * dx;
+            const projectedY = a.y + projectionFactor * dy;
+            const offsetX = c.x - projectedX;
+            const offsetY = c.y - projectedY;
+            if (Math.hypot(offsetX, offsetY) < 1) return null;
+
+            const d = L.point(offsetX, offsetY);
+            const cornerA = map.unproject(a, zoom);
+            const cornerB = map.unproject(b, zoom);
+            const cornerC = map.unproject(b.add(d), zoom);
+            const cornerD = map.unproject(a.add(d), zoom);
+            return [cornerA, cornerB, cornerC, cornerD];
+        }
 
         function stopRectangleDrawing() {
             if (rectangleClickHandler) map.off('click', rectangleClickHandler);
@@ -3576,6 +3687,7 @@
             rectangleClickHandler = null;
             rectangleMoveHandler = null;
             rectangleFirstCorner = null;
+            rectangleSecondCorner = null;
             if (rectanglePreview) {
                 map.removeLayer(rectanglePreview);
                 rectanglePreview = null;
@@ -3594,24 +3706,51 @@
 
             rectangleClickHandler = function(event) {
                 L.DomEvent.stop(event.originalEvent);
+
                 if (!rectangleFirstCorner) {
                     rectangleFirstCorner = event.latlng;
-                    rectanglePreview = L.rectangle(
-                        L.latLngBounds(rectangleFirstCorner, rectangleFirstCorner),
-                        shapeOptions
-                    ).addTo(map);
+                    rectanglePreview = L.circleMarker(rectangleFirstCorner, {
+                        radius:5, color:'#ffffff', weight:2,
+                        fillColor:'#d94b35', fillOpacity:1
+                    }).addTo(map);
                     document.getElementById('measurementResult').textContent =
-                        'Sudut pertama sudah ditentukan. Gerakkan kursor, lalu klik titik sudut kedua untuk menyelesaikan Rectangle.';
+                        'Titik 1/3 tersimpan sebagai sudut awal. Klik titik kedua untuk menentukan arah dan panjang sisi Rectangle.';
                     return;
                 }
 
-                const secondCorner = event.latlng;
-                const bounds = L.latLngBounds(rectangleFirstCorner, secondCorner);
-                if (bounds.getNorthEast().equals(bounds.getSouthWest())) return;
+                if (!rectangleSecondCorner) {
+                    rectangleSecondCorner = event.latlng;
+                    const a = map.project(rectangleFirstCorner, map.getZoom());
+                    const b = map.project(rectangleSecondCorner, map.getZoom());
+                    if (a.distanceTo(b) < 3) {
+                        rectangleSecondCorner = null;
+                        document.getElementById('measurementResult').textContent =
+                            'Titik kedua terlalu dekat dengan titik pertama. Klik titik kedua yang lebih jauh.';
+                        return;
+                    }
+                    if (rectanglePreview) map.removeLayer(rectanglePreview);
+                    rectanglePreview = L.polyline(
+                        [rectangleFirstCorner, rectangleSecondCorner],
+                        {color:'#d94b35',weight:3,dashArray:'6 5'}
+                    ).addTo(map);
+                    document.getElementById('measurementResult').textContent =
+                        'Titik 2/3 tersimpan. Klik titik ketiga untuk menentukan lebar sekaligus kemiringan Rectangle.';
+                    return;
+                }
+
+                const corners = getOrientedRectangleCorners(
+                    rectangleFirstCorner, rectangleSecondCorner, event.latlng
+                );
+                if (!corners) {
+                    document.getElementById('measurementResult').textContent =
+                        'Titik ketiga harus berada di luar garis sisi pertama agar Rectangle memiliki lebar. Klik titik ketiga yang berbeda.';
+                    return;
+                }
 
                 if (rectanglePreview) map.removeLayer(rectanglePreview);
                 rectanglePreview = null;
-                const rectangle = L.rectangle(bounds, shapeOptions);
+                const rectangle = L.polygon(corners, shapeOptions);
+                rectangle.isOrientedRectangle = true;
                 drawnItems.addLayer(rectangle);
                 rectangle.on('click', function(){ showMeasurement(rectangle); });
                 stopRectangleDrawing();
@@ -3621,15 +3760,31 @@
             };
 
             rectangleMoveHandler = function(event) {
-                if (!rectangleFirstCorner || !rectanglePreview) return;
-                rectanglePreview.setBounds(L.latLngBounds(rectangleFirstCorner, event.latlng));
+                if (!rectangleFirstCorner) return;
+                if (!rectangleSecondCorner) {
+                    if (rectanglePreview && rectanglePreview.setLatLng) {
+                        rectanglePreview.setLatLng(event.latlng);
+                    }
+                    return;
+                }
+                const corners = getOrientedRectangleCorners(
+                    rectangleFirstCorner, rectangleSecondCorner, event.latlng
+                );
+                if (!corners) return;
+                if (rectanglePreview) {
+                    rectanglePreview.setLatLngs(corners);
+                } else {
+                    rectanglePreview = L.polygon(corners, Object.assign({}, shapeOptions, {
+                        dashArray:'6 5', fillOpacity:0.12
+                    })).addTo(map);
+                }
             };
 
             map.on('click', rectangleClickHandler);
             map.on('mousemove', rectangleMoveHandler);
             isDrawingMode = true;
             document.getElementById('measurementResult').textContent =
-                'Klik titik sudut pertama pada peta, gerakkan kursor untuk menentukan ukuran, lalu klik titik sudut kedua.';
+                'Rectangle 3 titik: (1) klik sudut awal, (2) klik ujung sisi untuk menentukan arah/panjang, (3) klik sisi luar untuk menentukan lebar dan kemiringan.';
         }
 
         function startDrawing(type) {
@@ -3674,7 +3829,7 @@
                 const geo = layer.toGeoJSON();
                 const area = turf.area(geo);
                 const perimeter = turf.length(turf.polygonToLine(geo),{units:'kilometers'});
-                html += measurementRow('Jenis objek', layer instanceof L.Rectangle ? 'Rectangle' : 'Polygon');
+                html += measurementRow('Jenis objek', (layer instanceof L.Rectangle || layer.isOrientedRectangle) ? 'Rectangle' : 'Polygon');
                 html += measurementRow('Luas bidang',formatArea(area));
                 html += measurementRow('Keliling',formatDistance(perimeter));
                 if (layer instanceof L.Rectangle) {
