@@ -4440,7 +4440,25 @@
 
                 let data;
                 if (selected === "drawn") {
+                    // Salin nama dari Daftar Hasil Digitasi ke atribut DBF bernama "jenis".
+                    // ArcGIS akan menambahkan kolom sistem FID dan Shape saat membuka SHP.
                     data = drawnItems.toGeoJSON();
+                    const digitasiLayers = drawnItems.getLayers();
+                    const digitasiCounters = { Polygon: 0, Polyline: 0, Titik: 0, Rectangle: 0 };
+
+                    data.features.forEach(function(feature, index) {
+                        const layer = digitasiLayers[index];
+                        if (!layer) return;
+
+                        const type = digitasiTypeLabel(layer);
+                        digitasiCounters[type] = (digitasiCounters[type] || 0) + 1;
+                        const defaultName = type + " " + digitasiCounters[type];
+                        const digitasiName = String(layer._digitasiName || defaultName).trim();
+
+                        // Hanya satu kolom atribut buatan pengguna: jenis.
+                        // FID dan Shape merupakan kolom sistem yang ditampilkan ArcGIS.
+                        feature.properties = { jenis: digitasiName || defaultName };
+                    });
                 } else {
                     data = await getGeoJSONData(selected);
                 }
