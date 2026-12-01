@@ -3690,9 +3690,14 @@
                     let displayName = entry[0];
                     let displayValue = entry[1];
 
-                    // Luas bawaan atribut dihilangkan karena merupakan akumulasi
-                    // seluruh komponen dalam satu fitur MultiPolygon.
-                    if (normalizedName === "luasm2" || normalizedName === "luasha") return result;
+                    // Sembunyikan atribut Desa, Jenis Bangunan, dan luas bawaan
+                    // dari popup Tutupan Lahan.
+                    if (
+                        normalizedName === "desa" ||
+                        normalizedName === "jenisbang" ||
+                        normalizedName === "luasm2" ||
+                        normalizedName === "luasha"
+                    ) return result;
 
                     if (normalizedName === "pl") {
                         displayName = "Penggunaan Lahan";
