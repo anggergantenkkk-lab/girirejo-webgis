@@ -4072,15 +4072,10 @@
                     throw new Error("Pustaka ekspor Shapefile belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.");
                 }
 
-                let fileBase;
-                if (selected === "drawn") {
-                    if (!drawnItems.getLayers().length) {
-                        alert("Belum ada hasil digitasi untuk diunduh.");
-                        return;
-                    }
-                    fileBase = "hasil_digitasi_girirejo";
-                } else {
-                    fileBase = "girirejo_" + selected;
+                const fileBase = "hasil_digitasi";
+                if (selected === "drawn" && !drawnItems.getLayers().length) {
+                    alert("Belum ada hasil digitasi untuk diunduh.");
+                    return;
                 }
 
                 // Buka dialog Simpan Sebagai selagi klik pengguna masih aktif.
