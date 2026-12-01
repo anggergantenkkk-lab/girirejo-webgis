@@ -1607,6 +1607,7 @@
                 <div class="layer-item">
                     <input type="checkbox" id="batas">
                     <label for="batas">Batas Administrasi Desa</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('batas')">Zoom</button>
                 </div>
 
       </div>
@@ -1614,36 +1615,43 @@
                 <div class="layer-item">
                     <input type="checkbox" id="tutupan" checked>
                     <label for="tutupan">Tutupan Lahan</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('tutupan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="znt">
                     <label for="znt">Zona Nilai Tanah (ZNT)</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="kesehatan">
                     <label for="kesehatan">Fasilitas Kesehatan</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="pendidikan">
                     <label for="pendidikan">Fasilitas Pendidikan</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="pemerintahan">
                     <label for="pemerintahan">Pemerintahan</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="pertahanan">
                     <label for="pertahanan">Pertahanan dan Keamanan</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
                 </div>
 
                 <div class="layer-item">
                     <input type="checkbox" id="persil">
                     <label for="persil">Peta Persil Girirejo</label>
+                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
             </div>
 
@@ -4213,23 +4221,52 @@
 
         async function zoomToBaseLayer(layerKey) {
             try {
-                if (layerKey === "persil") {
+                let target;
+
+                // Muat dan tampilkan layer sesuai jenis datanya.
+                if (facilityKeys.includes(layerKey)) {
+                    await showFacilityLayer(layerKey);
+                    target = facilityMarkerLayers[layerKey];
+                } else if (layerKey === "persil") {
                     await showPersilLayer();
+                    target = persilFeatureLayer;
                 } else {
+                    if (!layers[layerKey]) {
+                        throw new Error("Layer tidak dikenali.");
+                    }
                     await loadBaseLayer(layerKey);
+                    layers[layerKey].addTo(map);
+                    target = layers[layerKey];
                 }
-                const target = layerKey === "persil" ? persilFeatureLayer : layers[layerKey];
-                if (!target || typeof target.getBounds !== "function") {
-                    throw new Error("Batas layer belum tersedia.");
+
+                if (!target) {
+                    throw new Error("Data layer belum berhasil dimuat.");
                 }
-                const bounds = target.getBounds();
+
+                // LayerGroup biasa tidak memiliki getBounds(). Bungkus isi
+                // group ke FeatureGroup agar batas geometri dapat dihitung.
+                let bounds;
+                if (typeof target.getBounds === "function") {
+                    bounds = target.getBounds();
+                } else if (typeof target.getLayers === "function") {
+                    bounds = L.featureGroup(target.getLayers()).getBounds();
+                }
+
                 if (!bounds || !bounds.isValid()) {
                     throw new Error("Layer belum memiliki geometri yang dapat dizoom.");
                 }
+
+                // Sinkronkan checkbox di panel kontrol utama dan panel kanan.
+                const mainCheckbox = document.getElementById(layerKey);
+                if (mainCheckbox) mainCheckbox.checked = true;
+                const viewCheckbox = document.getElementById("view-" + layerKey);
+                if (viewCheckbox) viewCheckbox.checked = true;
+
                 map.fitBounds(bounds.pad(0.08), {maxZoom:19, animate:true});
             } catch (error) {
                 console.error("Gagal zoom ke layer " + layerKey + ":", error);
-                alert("Tidak dapat melakukan Zoom to Layer: " + error.message);
+                alert("Tidak dapat melakukan Zoom to Layer " +
+                    (layerTitles[layerKey] || layerKey) + ": " + error.message);
             }
         }
 
