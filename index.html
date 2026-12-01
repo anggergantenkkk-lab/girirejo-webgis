@@ -2547,31 +2547,40 @@
             const properties = feature.properties || {};
             let entries = Object.entries(properties);
 
-            // Penyesuaian tampilan atribut khusus popup Tutupan Lahan.
-            if (String(layerTitle).toLowerCase().includes("tutupan lahan")) {
-                entries = entries
-                    .filter(function(entry) {
-                        return String(entry[0]).toLowerCase() !== "luas_m2";
-                    })
-                    .map(function(entry) {
-                        const fieldName = String(entry[0]).toLowerCase();
-                        let displayName = entry[0];
-                        let displayValue = entry[1];
+            // Format khusus atribut Tutupan Lahan.
+            const normalizedLayerTitle = String(layerTitle || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
 
-                        if (fieldName === "pl") {
-                            displayName = "Penggunaan Lahan";
-                        } else if (fieldName === "jenis_bang") {
-                            displayName = "Jenis Bangunan";
-                        } else if (fieldName === "luas_ha" &&
-                                   displayValue !== null &&
-                                   displayValue !== undefined &&
-                                   displayValue !== "" &&
-                                   Number.isFinite(Number(displayValue))) {
-                            displayValue = Number(displayValue).toFixed(2);
-                        }
+            if (normalizedLayerTitle.includes("tutupanlahan")) {
+                entries = entries.reduce(function(result, entry) {
+                    const originalName = String(entry[0]);
+                    const normalizedName = originalName
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]/g, "");
+                    let displayName = originalName;
+                    let displayValue = entry[1];
 
-                        return [displayName, displayValue];
-                    });
+                    // Hilangkan kolom luas dalam meter persegi.
+                    if (normalizedName === "luasm2") {
+                        return result;
+                    }
+
+                    if (normalizedName === "pl") {
+                        displayName = "Penggunaan Lahan";
+                    } else if (normalizedName === "jenisbang") {
+                        displayName = "Jenis Bangunan";
+                    } else if (normalizedName === "luasha" &&
+                               displayValue !== null &&
+                               displayValue !== undefined &&
+                               displayValue !== "" &&
+                               Number.isFinite(Number(displayValue))) {
+                        displayValue = Number(displayValue).toFixed(2);
+                    }
+
+                    result.push([displayName, displayValue]);
+                    return result;
+                }, []);
             }
 
             if (entries.length === 0) {
