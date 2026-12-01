@@ -1517,14 +1517,14 @@
                     <option value="Belum Terdaftar">Tidak Terdaftar</option>
                 </select>
                 <div id="persilAreaFilters" style="display:none;margin-top:12px;padding:11px;background:#f3f7f1;border:1px solid #dce8dc;border-radius:8px;">
-                    <div class="redesign-label" style="margin-bottom:8px;">FILTER LUAS PERSIL (m²)</div>
+                    <div class="redesign-label" id="areaFilterTitle" style="margin-bottom:8px;">FILTER LUAS PERSIL (m²)</div>
                     <label class="redesign-label" for="areaGreaterThanInput">Luas lebih dari (m²)</label>
                     <input class="redesign-input" type="number" id="areaGreaterThanInput" min="0" step="0.01" placeholder="Contoh: 100">
                     <label class="redesign-label" for="areaLessThanInput" style="margin-top:9px;">Luas kurang dari (m²)</label>
                     <input class="redesign-input" type="number" id="areaLessThanInput" min="0" step="0.01" placeholder="Contoh: 500">
                     <p class="redesign-help" style="margin-top:7px;">Isi salah satu atau keduanya. Jika keduanya diisi, hasil berada di antara kedua batas tersebut.</p>
                     <div id="persilAreaResults" style="display:none;margin-top:10px;padding-top:9px;border-top:1px solid #dce8dc;">
-                        <div class="redesign-label" style="margin-bottom:7px;">PILIH HASIL PERSIL</div>
+                        <div class="redesign-label" id="areaResultsTitle" style="margin-bottom:7px;">PILIH HASIL PERSIL</div>
                         <div id="persilAreaResultsList" style="display:grid;gap:6px;max-height:220px;overflow-y:auto;"></div>
                     </div>
                 </div>
@@ -3701,7 +3701,19 @@
             const isTutupan = selectedLayer === "tutupan";
 
             if (persilAreaFilters) {
-                persilAreaFilters.style.display = isPersil ? "block" : "none";
+                persilAreaFilters.style.display = (isPersil || isTutupan) ? "block" : "none";
+            }
+            const areaFilterTitle = document.getElementById("areaFilterTitle");
+            if (areaFilterTitle) {
+                areaFilterTitle.textContent = isTutupan
+                    ? "FILTER LUAS POLYGON TUTUPAN LAHAN (m²)"
+                    : "FILTER LUAS PERSIL (m²)";
+            }
+            const areaResultsTitle = document.getElementById("areaResultsTitle");
+            if (areaResultsTitle) {
+                areaResultsTitle.textContent = isTutupan
+                    ? "PILIH HASIL POLYGON TUTUPAN LAHAN"
+                    : "PILIH HASIL PERSIL";
             }
             if (attributeValueInput) {
                 attributeValueInput.style.display = isTutupan ? "block" : "none";
@@ -3777,9 +3789,9 @@
             const status = document.getElementById("attributeSearchStatus");
             const lessThanInput = document.getElementById("areaLessThanInput");
             const greaterThanInput = document.getElementById("areaGreaterThanInput");
-            const maxArea = key === "persil" && lessThanInput.value.trim() !== ""
+            const maxArea = (key === "persil" || key === "tutupan") && lessThanInput.value.trim() !== ""
                 ? Number(lessThanInput.value) : null;
-            const minArea = key === "persil" && greaterThanInput.value.trim() !== ""
+            const minArea = (key === "persil" || key === "tutupan") && greaterThanInput.value.trim() !== ""
                 ? Number(greaterThanInput.value) : null;
 
             if (maxArea !== null && (!Number.isFinite(maxArea) || maxArea < 0)) {
@@ -3810,12 +3822,42 @@
             status.textContent = "Sedang mencari objek...";
             try {
                 const data = await getGeoJSONData(key);
-                const matches = data.features.filter(function(feature) {
+
+                // Untuk Tutupan Lahan, setiap komponen MultiPolygon diperlakukan
+                // sebagai polygon tersendiri agar filter luas sesuai objek yang di-hover.
+                let searchableFeatures = data.features;
+                if (key === "tutupan") {
+                    searchableFeatures = [];
+                    data.features.forEach(function(feature) {
+                        const geometry = feature.geometry;
+                        if (!geometry) return;
+                        if (geometry.type === "MultiPolygon") {
+                            geometry.coordinates.forEach(function(polygonCoordinates, polygonIndex) {
+                                searchableFeatures.push({
+                                    type: "Feature",
+                                    id: (feature.id || "tutupan") + "_polygon_" + (polygonIndex + 1),
+                                    properties: Object.assign({}, feature.properties || {}, {
+                                        _hover_polygon_index: polygonIndex + 1
+                                    }),
+                                    geometry: {
+                                        type: "Polygon",
+                                        coordinates: polygonCoordinates
+                                    }
+                                });
+                            });
+                        } else {
+                            searchableFeatures.push(feature);
+                        }
+                    });
+                }
+
+                const matches = searchableFeatures.filter(function(feature) {
                     const props = feature.properties || {};
 
-                    // Filter luas diterapkan pada setiap fitur/bidang Persil.
-                    // Satu fitur MultiPolygon Persil dihitung sebagai satu bidang.
-                    if (key === "persil" && (maxArea !== null || minArea !== null)) {
+                    // Filter luas menghitung setiap bidang Persil atau setiap
+                    // komponen Polygon Tutupan Lahan secara terpisah.
+                    if ((key === "persil" || key === "tutupan") &&
+                        (maxArea !== null || minArea !== null)) {
                         if (!feature.geometry || !["Polygon", "MultiPolygon"].includes(feature.geometry.type)) {
                             return false;
                         }
@@ -3865,18 +3907,23 @@
                 });
 
                 // Tampilkan daftar pilihan di bawah filter ketika hasil lebih dari satu.
-                if (key === "persil" && matches.length > 1 && resultBox && resultList) {
+                if ((key === "persil" || key === "tutupan") && matches.length > 1 && resultBox && resultList) {
                     resultBox.style.display = "block";
                     resultList.innerHTML = matches.map(function(feature, index) {
                         const area = turf.area(feature);
-                        const statusPersil = feature.properties && feature.properties.STATUS
-                            ? String(feature.properties.STATUS) : "Status tidak tersedia";
+                        const properties = feature.properties || {};
+                        const detail = key === "persil"
+                            ? (properties.STATUS || properties.status || "Status tidak tersedia")
+                            : (properties.jenis || properties.JENIS || "Jenis tidak tersedia");
+                        const objectName = key === "persil"
+                            ? "Persil " + (index + 1).toLocaleString("id-ID")
+                            : "Polygon " + (index + 1).toLocaleString("id-ID");
                         return '<button type="button" class="toolbar-button" ' +
                             'style="width:100%;text-align:left;white-space:normal;line-height:1.45;" ' +
                             'onclick="selectAttributeSearchResult(' + index + ')">' +
-                            '<strong>Persil ' + (index + 1).toLocaleString("id-ID") + '</strong><br>' +
+                            '<strong>' + objectName + '</strong><br>' +
                             '<span>' + area.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2}) +
-                            ' m² • ' + escapeHTML(statusPersil) + '</span></button>';
+                            ' m² • ' + escapeHTML(String(detail)) + '</span></button>';
                     }).join("");
                 }
 
