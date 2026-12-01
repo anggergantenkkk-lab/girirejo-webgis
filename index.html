@@ -1036,6 +1036,297 @@
             #map { min-width:0; }
         }
 
+    
+        /* =====================================================
+           PENYEGARAN TAMPILAN WEBGIS GIRIREJO
+           Tema: hijau alam, ivory, dan aksen keemasan
+           Semua bingkai/kartu menggunakan sudut membulat.
+        ===================================================== */
+        :root {
+            --girirejo-green: #244d36;
+            --girirejo-green-dark: #183b29;
+            --girirejo-green-soft: #eaf1e9;
+            --girirejo-gold: #d9b66f;
+            --girirejo-ivory: #f6f7f2;
+            --girirejo-ink: #29382e;
+            --girirejo-line: #dfe7dc;
+            --girirejo-shadow: 0 10px 28px rgba(24, 50, 32, .14);
+            --girirejo-radius: 16px;
+        }
+
+        body {
+            background: var(--girirejo-ivory);
+            color: var(--girirejo-ink);
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            background: linear-gradient(110deg, #183b29 0%, #28583d 58%, #376747 100%);
+            padding: 0 26px;
+            box-shadow: 0 3px 14px rgba(18, 48, 29, .22);
+        }
+        .header-title { letter-spacing: 1.25px; font-size: 18px; }
+        .header-subtitle { color: #dce9dc; letter-spacing: .25px; }
+        .header-right { gap: 18px; }
+        .profile-button {
+            background: var(--girirejo-gold);
+            color: #263c2c;
+            border-radius: 12px !important;
+            padding: 10px 17px;
+            box-shadow: 0 3px 9px rgba(0,0,0,.12);
+            transition: transform .2s, box-shadow .2s, background .2s;
+        }
+        .profile-button:hover {
+            background: #f0d18e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0,0,0,.16);
+        }
+
+        .main-toolbar {
+            background: rgba(250, 252, 248, .97);
+            border-bottom: 1px solid #dce5d9;
+            box-shadow: 0 4px 12px rgba(28, 55, 34, .08);
+            padding: 7px 18px;
+            gap: 10px;
+        }
+        .toolbar-group {
+            border-right-color: #e1e8df;
+            padding-right: 12px;
+        }
+        .toolbar-label { color: var(--girirejo-green); font-size: 11px; letter-spacing: .35px; }
+        .toolbar-select, select, input[type="text"] {
+            border: 1px solid #d5dfd2;
+            border-radius: 11px !important;
+            background: #fff;
+            color: #344538;
+            min-height: 36px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .toolbar-select:focus, select:focus, input[type="text"]:focus,
+        .redesign-input:focus, .redesign-select:focus {
+            border-color: #7da487;
+            box-shadow: 0 0 0 3px rgba(72, 125, 82, .12);
+        }
+        .toolbar-button {
+            border: 1px solid #d5e1d3;
+            background: #edf4eb;
+            color: #285438;
+            border-radius: 12px !important;
+            padding: 9px 14px;
+            transition: all .2s ease;
+        }
+        .toolbar-button:hover, .toolbar-button[aria-expanded="true"] {
+            background: #dcebdc;
+            border-color: #9db99e;
+            transform: translateY(-1px);
+        }
+        .digitasi-main-button {
+            background: linear-gradient(135deg, #b88d43, #d3ad67);
+            color: #263c2c;
+            border: 1px solid #c39b55;
+            border-radius: 12px !important;
+            box-shadow: 0 3px 9px rgba(133, 98, 37, .18);
+            transition: all .2s ease;
+        }
+        .digitasi-main-button:hover,
+        .digitasi-main-button[aria-expanded="true"] {
+            background: linear-gradient(135deg, #a77b35, #c79d53);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* Panel mengambang di atas peta */
+        #searchPanel > section,
+        #searchPanel > #searchToolsContent,
+        #rightLayerPanel {
+            border: 1px solid rgba(216, 228, 214, .96) !important;
+            border-radius: 18px !important;
+            background: rgba(255, 255, 252, .97) !important;
+            box-shadow: 0 12px 32px rgba(25, 51, 32, .18) !important;
+            backdrop-filter: blur(8px);
+        }
+        #searchPanel > section { padding: 17px 15px; }
+        #searchPanel > #searchToolsContent { padding: 18px 16px; }
+        #rightLayerPanel { padding: 17px 15px; }
+        .redesign-panel-title, .panel-title {
+            color: var(--girirejo-green);
+            letter-spacing: .25px;
+            border-bottom-color: #e3ebe0;
+        }
+        .redesign-section { margin-bottom: 22px; }
+        .redesign-layer {
+            border: 1px solid #e1e9de;
+            border-radius: 13px !important;
+            padding: 12px;
+            background: linear-gradient(145deg, #fff 0%, #fbfcf8 100%);
+            box-shadow: 0 2px 7px rgba(35, 66, 41, .035);
+            transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+        .redesign-layer:hover {
+            border-color: #b8cdb5;
+            box-shadow: 0 5px 13px rgba(35, 66, 41, .08);
+            transform: translateY(-1px);
+        }
+        .redesign-layer-head label { color: #314b38; }
+        .redesign-input, .redesign-select {
+            border: 1px solid #d5dfd2;
+            border-radius: 11px !important;
+            padding: 10px 11px;
+            min-height: 38px;
+        }
+        .redesign-action, .search-button {
+            background: linear-gradient(135deg, #28583d, #3d7650);
+            border-radius: 11px !important;
+            padding: 11px 13px;
+            box-shadow: 0 3px 8px rgba(36, 77, 54, .13);
+            transition: transform .2s, box-shadow .2s, filter .2s;
+        }
+        .redesign-action:hover, .search-button:hover {
+            background: linear-gradient(135deg, #1d442e, #326746);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(36, 77, 54, .2);
+        }
+        .legend-toggle {
+            border-radius: 9px !important;
+            padding: 6px 9px;
+            background: #f0f5ee;
+        }
+        .redesign-legend { border-top-color: #e5ece2; }
+        .redesign-footer { color: #788578; }
+
+        /* Bingkai alat ukur dan digitasi */
+        .digitasi-panel { border-radius: 16px !important; }
+        .digitasi-panel-header {
+            color: var(--girirejo-green);
+            border-bottom-color: #e2eade;
+            padding-bottom: 12px;
+        }
+        .digitasi-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50% !important;
+            background: #f0f4ed;
+            color: #49644e;
+        }
+        .digitasi-static-value, .digitasi-count,
+        .measurement-box {
+            border-radius: 12px !important;
+        }
+        .digitasi-select, .digitasi-shapes button, .digitasi-actions button,
+        .digitasi-download-button, .draw-tool-button {
+            border-radius: 11px !important;
+        }
+        .digitasi-shapes button, .digitasi-actions button {
+            transition: background .2s, transform .2s;
+        }
+        .digitasi-shapes button:hover, .digitasi-actions button:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Halaman pembuka */
+        #welcomeScreen {
+            background:
+                linear-gradient(120deg, rgba(13, 35, 22, .72), rgba(22, 48, 29, .48)),
+                url("picture/pinus.png") center center / cover no-repeat;
+        }
+        .welcome-content {
+            max-width: 780px;
+            padding: 48px 42px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 28px !important;
+            background: rgba(20, 45, 28, .34);
+            box-shadow: 0 22px 60px rgba(0,0,0,.25);
+            backdrop-filter: blur(5px);
+        }
+        .welcome-label {
+            border-radius: 30px !important;
+            background: rgba(255,255,255,.14);
+        }
+        .welcome-content h1 { text-shadow: 0 4px 18px rgba(0,0,0,.45); }
+        #enterButton {
+            background: linear-gradient(135deg, #d5b16b, #f0d18e);
+            color: #263c2c;
+            border: 1px solid rgba(255,255,255,.75);
+            border-radius: 14px !important;
+            padding: 15px 34px;
+            box-shadow: 0 7px 18px rgba(0,0,0,.2);
+        }
+        #enterButton:hover {
+            background: #fff;
+            color: #244d36;
+            box-shadow: 0 10px 24px rgba(0,0,0,.25);
+        }
+
+        /* Profil wilayah dan kartu informasi */
+        #profileOverlay { backdrop-filter: blur(5px); }
+        .profile-container {
+            border-radius: 22px !important;
+            background: #f6f8f3;
+            box-shadow: 0 20px 60px rgba(0,0,0,.32);
+        }
+        .profile-header {
+            background: linear-gradient(110deg, #183b29, #356747);
+        }
+        .profile-close { border-radius: 50% !important; }
+        .profile-content { padding: 27px; }
+        .profile-intro {
+            background: linear-gradient(120deg, #244d36, #477b50);
+            border-radius: 17px !important;
+            box-shadow: 0 7px 18px rgba(36,77,54,.12);
+        }
+        .profile-section {
+            border: 1px solid #e5ebe1;
+            border-radius: 16px !important;
+            box-shadow: 0 4px 14px rgba(35,66,41,.055);
+        }
+        .profile-info-card {
+            border-left: 0;
+            border-top: 4px solid #6d9872;
+            border-radius: 13px !important;
+            background: #f0f5ed;
+        }
+        .population-card { border-radius: 14px !important; }
+        .pyramid-age, .pyramid-total { border-radius: 10px !important; }
+
+        /* Popup peta, kontrol Leaflet, dan bingkai legenda */
+        .leaflet-popup-content-wrapper {
+            border-radius: 15px !important;
+            box-shadow: 0 8px 25px rgba(20, 45, 27, .2);
+        }
+        .leaflet-popup-tip { box-shadow: 2px 2px 4px rgba(20,45,27,.08); }
+        .leaflet-popup-content { margin: 15px 17px; }
+        .popup-layer-title { border-radius: 9px !important; }
+        .popup-error { border-radius: 10px !important; }
+        .leaflet-control-zoom a:first-child { border-radius: 10px 10px 0 0 !important; }
+        .leaflet-control-zoom a:last-child { border-radius: 0 0 10px 10px !important; }
+        .leaflet-control-layers, .leaflet-bar {
+            border-radius: 11px !important;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(25,51,32,.14) !important;
+        }
+        .facility-marker { border-radius: 13px !important; }
+
+        /* Penyesuaian layar kecil */
+        @media (max-width: 700px) {
+            header { padding: 0 13px; }
+            .header-title { font-size: 14px; }
+            .main-toolbar { padding: 6px 9px; gap: 7px; }
+            .toolbar-group { padding-right: 7px; }
+            .toolbar-button { padding: 8px 10px; }
+            .digitasi-main-button { padding: 8px 11px; }
+            .welcome-content {
+                width: calc(100% - 28px);
+                padding: 34px 20px;
+                border-radius: 22px !important;
+            }
+            .profile-container { border-radius: 16px !important; }
+            .profile-content { padding: 14px; }
+            #searchPanel > section,
+            #searchPanel > #searchToolsContent,
+            #rightLayerPanel { border-radius: 14px !important; }
+        }
+
     </style>
 </head>
 
