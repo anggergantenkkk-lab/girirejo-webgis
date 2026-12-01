@@ -2558,6 +2558,36 @@
                 return normalizeField(entry[0]) === "luasha";
             });
 
+            const hasZntFields = entries.some(function(entry) {
+                return normalizeField(entry[0]) === "znt";
+            }) && entries.some(function(entry) {
+                return normalizeField(entry[0]) === "luas";
+            });
+
+            if (hasZntFields) {
+                entries = entries.reduce(function(result, entry) {
+                    const normalizedName = normalizeField(entry[0]);
+                    let displayName = entry[0];
+                    let displayValue = entry[1];
+
+                    // Skor investasi tidak perlu ditampilkan pada popup ZNT.
+                    if (normalizedName === "skorinves") return result;
+
+                    if (normalizedName === "znt") {
+                        displayName = "Harga Lahan per m²";
+                    } else if (normalizedName === "luas" &&
+                               displayValue !== null &&
+                               displayValue !== undefined &&
+                               displayValue !== "" &&
+                               Number.isFinite(Number(displayValue))) {
+                        displayValue = Number(displayValue).toFixed(2);
+                    }
+
+                    result.push([displayName, displayValue]);
+                    return result;
+                }, []);
+            }
+
             if (hasLandcoverFields) {
                 entries = entries.reduce(function(result, entry) {
                     const normalizedName = normalizeField(entry[0]);
