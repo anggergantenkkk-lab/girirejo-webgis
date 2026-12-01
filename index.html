@@ -2701,6 +2701,17 @@
                 return;
             }
 
+            // Jika tidak ada objek dari layer informasi yang diklik,
+            // tutup popup. Ini mencegah popup kosong muncul saat klik batas administrasi.
+            const hasMatchingFeature = results.some(function(result) {
+                return result.status === "fulfilled" &&
+                    result.value.features.length > 0;
+            });
+
+            if (!hasMatchingFeature) {
+                popup.remove();
+                return;
+            }
 
             let html = '<div class="popup-main-title">';
             html += 'INFORMASI OBJEK PETA';
