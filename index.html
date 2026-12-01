@@ -2067,23 +2067,34 @@
     @media(max-width:650px){.proposal-grid{grid-template-columns:1fr}.proposal-field.full{grid-column:auto}.proposal-card{padding:16px}}
 
 
-        /* PETA KONTRIBUSI USER DI PROFIL WILAYAH */
-        .approved-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0 20px}
+        /* PETA KONTRIBUSI USER - TATA LETAK MENGACU INFO-MIRENG */
+        .approved-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#748477;margin-bottom:7px}
+        .approved-map-heading{display:flex;align-items:center;gap:10px;color:#285438;font-size:22px;font-weight:800;margin:2px 0 5px}
+        .approved-map-heading .pin{font-size:23px}
+        .approved-map-subtitle{font-size:12px;color:#718074;margin-bottom:16px}
+        .approved-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0 20px}
         .approved-summary-card{background:#f0f6ef;border:1px solid #dce8dc;border-left:4px solid #39734a;border-radius:7px;padding:16px}
         .approved-summary-card span{display:block;color:#647064;font-size:12px;margin-bottom:7px}
         .approved-summary-card strong{display:block;color:#285438;font-size:27px;line-height:1.2}
-        .approved-map-note{font-size:12px;line-height:1.65;color:#647064;background:#f6f8f4;border-radius:6px;padding:11px 13px;margin-bottom:15px}
+        .approved-map-note{font-size:12px;line-height:1.65;color:#647064;background:#f6f8f4;border-radius:6px;padding:11px 13px;margin:14px 0 0}
         #approvedContributionMap{width:100%;height:430px;border:1px solid #d9e2d7;border-radius:8px;z-index:1;background:#e8ece6}
         .approved-filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
         .approved-filter-field label{display:block;color:#536257;font-size:12px;font-weight:700;margin-bottom:6px}
         .approved-filter-field input,.approved-filter-field select{width:100%;min-height:39px;padding:9px;border:1px solid #cfd9ce;border-radius:5px;background:#fff;font-size:13px}
-        .approved-filter-actions{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 14px}
+        .approved-filter-actions{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 17px}
         .approved-filter-actions button{border:0;border-radius:5px;padding:10px 16px;font-size:12px;font-weight:700;cursor:pointer}
         .approved-zoom-btn{background:#285438;color:#fff}
         .approved-reset-btn{background:#e9eee7;color:#38543d}
+        .approved-list-heading{font-size:16px;color:#285438;font-weight:800;margin:20px 0 10px;padding-bottom:9px;border-bottom:1px solid #e0e8df}
+        .approved-point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 15px}
+        .approved-point-card{background:#fff;border:1px solid #dfe7dd;border-radius:7px;padding:13px 14px;min-width:0}
+        .approved-point-card h4{font-size:14px;color:#285438;margin:0 0 7px;overflow-wrap:anywhere}
+        .approved-point-card p{font-size:12px;line-height:1.6;color:#5e6b60;margin:3px 0;overflow-wrap:anywhere}
+        .approved-point-card .approved-point-type{display:inline-block;background:#edf4eb;color:#315b38;padding:4px 7px;border-radius:4px;font-size:11px;font-weight:700;margin-top:5px}
+        .approved-empty-list{grid-column:1/-1;padding:17px;text-align:center;color:#718074;background:#f7f9f6;border:1px dashed #ccd8ca;border-radius:7px;font-size:12px}
         .approved-map-status{font-size:12px;color:#647064;line-height:1.6;margin-top:10px}
         .approved-marker{background:#d9a441;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 7px #3338;width:17px;height:17px}
-        @media(max-width:650px){.approved-summary-grid{grid-template-columns:1fr 1fr}.approved-filter-grid{grid-template-columns:1fr}#approvedContributionMap{height:350px}.approved-summary-card strong{font-size:23px}}
+        @media(max-width:650px){.approved-summary-grid{grid-template-columns:1fr 1fr}.approved-filter-grid{grid-template-columns:1fr}#approvedContributionMap{height:350px}.approved-summary-card strong{font-size:23px}.approved-point-list{grid-template-columns:1fr}.approved-map-heading{font-size:19px}}
 
 </style>
 </head>
@@ -2806,14 +2817,18 @@
 
                 <!-- DATA KONTRIBUSI USER -->
                 <section class="profile-section" id="approvedContributionSection">
-                    <div class="profile-section-title">Data Kontribusi User</div>
+                    <div class="approved-kicker">WEBGIS GIRIREJO · PETA KONTRIBUSI USER</div>
+                    <div class="approved-map-heading"><span class="pin">📍</span><span>Data Kontribusi User</span></div>
+                    <p class="approved-map-subtitle">Data approved · Basemap citra satelit</p>
                     <p class="approved-map-note">Marker pada peta ini hanya menampilkan data user yang sudah disetujui admin dengan latar citra satelit.</p>
-                    <div class="profile-section-title" style="font-size:15px;border:0;padding:0;margin:0">Ringkasan</div>
+
+                    <div class="profile-section-title" style="font-size:16px;margin-top:20px">Ringkasan</div>
                     <div class="approved-summary-grid">
-                        <div class="approved-summary-card"><span>Status Data Approved · Total Titik</span><strong id="approvedTotalCount">0</strong></div>
-                        <div class="approved-summary-card"><span>Ditampilkan</span><strong id="approvedShownCount">0</strong></div>
+                        <div class="approved-summary-card"><span>✅ Total Titik</span><strong id="approvedTotalCount">0</strong></div>
+                        <div class="approved-summary-card"><span>📍 Ditampilkan</span><strong id="approvedShownCount">0</strong></div>
                     </div>
-                    <div class="profile-section-title" style="font-size:15px">Filter</div>
+
+                    <div class="profile-section-title" style="font-size:16px">Filter</div>
                     <div class="approved-filter-grid">
                         <div class="approved-filter-field"><label for="approvedTypeFilter">Jenis Data</label><select id="approvedTypeFilter"><option value="">Semua Jenis</option></select></div>
                         <div class="approved-filter-field"><label for="approvedKeyword">Kata Kunci</label><input id="approvedKeyword" type="text" placeholder="Cari nama, kategori, alamat..."></div>
@@ -2822,8 +2837,16 @@
                         <button class="approved-zoom-btn" id="approvedZoomAll" type="button">Zoom Semua</button>
                         <button class="approved-reset-btn" id="approvedResetFilter" type="button">Reset Filter</button>
                     </div>
+
+                    <div class="approved-list-heading">📋 Data yang Tampil</div>
+                    <div id="approvedPointList" class="approved-point-list">
+                        <div class="approved-empty-list">Memuat daftar titik kontribusi...</div>
+                    </div>
+
+                    <div class="approved-list-heading">Peta Kontribusi User · Citra Satelit</div>
                     <div id="approvedContributionMap" role="application" aria-label="Peta data kontribusi yang disetujui admin"></div>
                     <p class="approved-map-status" id="approvedMapStatus" aria-live="polite">Memuat data kontribusi yang telah disetujui admin...</p>
+                    <p class="approved-map-note"><strong>Catatan:</strong> peta ini terpisah dari peta utama. Data akan muncul sebagai titik setelah user mengirim usulan dan admin memberi status <strong>disetujui</strong>.</p>
                 </section>
 
             </div>
@@ -5597,6 +5620,7 @@
         approvedContributionLayer.clearLayers();
         const type=el("approvedTypeFilter").value, keyword=el("approvedKeyword").value.trim().toLowerCase();
         let shown=0;
+        const visibleItems=[];
         approvedContributionRecords.forEach(record=>{
           const d=record.data,lat=Number(d.latitude),lng=Number(d.longitude);
           if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)return;
@@ -5604,8 +5628,14 @@
           if(keyword&&!approvedSearchText(record).includes(keyword))return;
           const marker=L.marker([lat,lng],{icon:L.divIcon({className:"",html:'<div class="approved-marker"></div>',iconSize:[19,19],iconAnchor:[9,9]})});
           marker.bindPopup('<div style="min-width:210px;line-height:1.6"><strong style="color:#285438;font-size:14px">'+approvedEscape(d.namaObjek||"Data kontribusi")+'</strong><hr style="border:0;border-top:1px solid #dce8dc;margin:7px 0"><b>Jenis data:</b> '+approvedEscape(d.jenisData||"-")+'<br><b>Kategori:</b> '+approvedEscape(d.kategori||"-")+'<br><b>Alamat:</b> '+approvedEscape(d.alamat||"-")+'<br><b>Deskripsi:</b> '+approvedEscape(d.deskripsi||"-")+'<br><b>Sumber:</b> '+approvedEscape(d.sumberData||"-")+'</div>');
-          approvedContributionLayer.addLayer(marker); shown++;
+          approvedContributionLayer.addLayer(marker);
+          visibleItems.push({name:d.namaObjek||"Data kontribusi",address:d.alamat||"Desa Girirejo",lat,lng,type:d.jenisData||"-",category:d.kategori||"-"});
+          shown++;
         });
+        const pointList=el("approvedPointList");
+        if(pointList) {
+          pointList.innerHTML=visibleItems.length?visibleItems.map(item=>'<article class="approved-point-card"><h4>'+approvedEscape(item.name)+'</h4><p>'+approvedEscape(item.address)+'</p><p>📍 '+item.lat.toFixed(7)+', '+item.lng.toFixed(7)+'</p><span class="approved-point-type">'+approvedEscape(item.type)+' · '+approvedEscape(item.category)+'</span></article>').join(""):'<div class="approved-empty-list">Tidak ada titik yang sesuai dengan filter. Coba ubah jenis data atau kata kunci.</div>';
+        }
         el("approvedTotalCount").textContent=approvedContributionRecords.length.toLocaleString("id-ID");
         el("approvedShownCount").textContent=shown.toLocaleString("id-ID");
         el("approvedMapStatus").textContent=approvedContributionRecords.length?shown+" dari "+approvedContributionRecords.length+" data approved ditampilkan pada peta.":"Belum ada data kontribusi yang disetujui admin.";
