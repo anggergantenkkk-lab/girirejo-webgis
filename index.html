@@ -3871,11 +3871,17 @@
                     rectangleFirstCorner, rectangleSecondCorner, event.latlng
                 );
                 if (!corners) return;
+                // Saat kursor bergerak setelah titik kedua, ubah garis panduan
+                // menjadi Polygon agar sisi keempat tertutup dan bidang terisi.
+                if (rectanglePreview && !(rectanglePreview instanceof L.Polygon)) {
+                    map.removeLayer(rectanglePreview);
+                    rectanglePreview = null;
+                }
                 if (rectanglePreview) {
                     rectanglePreview.setLatLngs(corners);
                 } else {
                     rectanglePreview = L.polygon(corners, Object.assign({}, shapeOptions, {
-                        dashArray:'6 5', fillOpacity:0.12
+                        dashArray:'6 5', fillOpacity:0.22
                     })).addTo(map);
                 }
             };
