@@ -1902,7 +1902,125 @@
             }
         }
 
-    </style>
+    
+        /* REDESAIN VISUAL TEGAS: FOREST GREEN + OLIVE + TERRACOTTA + GOLD */
+        body { background:#b9c9b4 !important; font-family:'Plus Jakarta Sans',Arial,sans-serif !important; }
+        header {
+            background:linear-gradient(105deg,#102d20 0%,#17432e 58%,#35613b 100%) !important;
+            color:#fff6df !important; border-bottom:4px solid #d8a94f !important;
+            box-shadow:0 5px 18px rgba(13,39,25,.32) !important;
+        }
+        .header-title { color:#fff6df !important; letter-spacing:1.1px !important; }
+        .header-subtitle, .header-right span { color:#d4dfc8 !important; }
+        .profile-button {
+            background:#d5a34a !important; color:#243a29 !important;
+            border:1px solid #f0d18a !important; border-radius:9px !important;
+            font-weight:800 !important;
+        }
+        .main-toolbar {
+            background:linear-gradient(90deg,#d9c9a7,#c6d0a8) !important;
+            border-bottom:2px solid #a68a55 !important;
+            box-shadow:0 3px 10px rgba(40,55,31,.14) !important;
+        }
+        .toolbar-label { color:#31452f !important; font-weight:800 !important; }
+        .toolbar-select, .toolbar-button {
+            background:#f0e7d2 !important; color:#294332 !important;
+            border:1px solid #b7a77e !important; border-radius:8px !important;
+        }
+        .toolbar-button:hover, .toolbar-select:focus {
+            background:#d9e3c9 !important; border-color:#47784e !important;
+        }
+        #sidebar {
+            background:linear-gradient(180deg,#183f2c 0%,#205238 48%,#294d32 100%) !important;
+            border-right:4px solid #c49a50 !important;
+            box-shadow:5px 0 20px rgba(10,35,20,.25) !important;
+            color:#f4f0df !important;
+        }
+        .sidebar-tabs {
+            background:#102f22 !important; border-bottom:1px solid #58734c !important;
+            padding:8px !important; border-radius:10px !important;
+        }
+        .sidebar-tab {
+            background:#315c3d !important; color:#e8eddb !important;
+            border:1px solid #52744e !important; border-radius:8px !important;
+        }
+        .sidebar-tab.active {
+            background:linear-gradient(135deg,#d9ad55,#bd8640) !important;
+            color:#233a29 !important; border-color:#f0d28b !important;
+            box-shadow:0 3px 12px rgba(0,0,0,.2) !important;
+        }
+        #sidebar .panel, #sidebar .panel:nth-of-type(odd),
+        #sidebar .digitasi-panel, #sidebar .redesign-section {
+            background:linear-gradient(145deg,#315e3e,#294f35) !important;
+            color:#f5f1df !important; border:1px solid #58794e !important;
+            border-radius:13px !important; padding:14px !important;
+            box-shadow:0 6px 16px rgba(8,29,17,.2) !important;
+        }
+        #sidebar .panel-title, #sidebar .redesign-panel-title {
+            color:#f1d18a !important; border-bottom:2px solid #718d59 !important;
+            letter-spacing:.35px !important;
+        }
+        #sidebar .layer-item, #sidebar .legend-item, #sidebar label,
+        #sidebar p, #sidebar .tool-description, #sidebar .draw-hint {
+            color:#edf1df !important;
+        }
+        #sidebar .layer-item:hover {
+            background:rgba(224,190,112,.16) !important;
+            border-radius:8px !important;
+        }
+        #sidebar input[type="text"], #sidebar input:not([type]),
+        #sidebar select, #sidebar textarea,
+        #sidebar .redesign-input, #sidebar .redesign-select {
+            background:#e8eddc !important; color:#243c2b !important;
+            border:1px solid #91a77d !important; border-radius:7px !important;
+        }
+        #sidebar .search-button, #sidebar .redesign-action {
+            background:linear-gradient(135deg,#d9ad55,#bf8741) !important;
+            color:#263b29 !important; border:1px solid #efcf82 !important;
+            border-radius:8px !important; font-weight:800 !important;
+        }
+        #sidebar .draw-tool-button, #sidebar .zoom-layer-button {
+            background:#dce6ce !important; color:#21452e !important;
+            border:1px solid #a7bd91 !important; border-radius:7px !important;
+        }
+        #sidebar .measurement-box, #sidebar .redesign-layer,
+        #sidebar .redesign-legend {
+            background:#3b6845 !important; color:#f5f1df !important;
+            border:1px solid #6c8958 !important; border-radius:9px !important;
+        }
+        #sidebar .sidebar-footer, #sidebar .redesign-footer {
+            color:#c9d9bd !important; border-top-color:#607b51 !important;
+        }
+        #welcomeScreen {
+            background:
+              linear-gradient(125deg,rgba(9,39,25,.83),rgba(35,75,43,.63) 55%,rgba(126,85,42,.43)),
+              url("picture/pinus.png") center center / cover no-repeat !important;
+        }
+        .welcome-label {
+            background:rgba(15,53,34,.78) !important; color:#f4d58f !important;
+            border:1px solid #d7b66d !important; border-radius:30px !important;
+        }
+        .welcome-content h1 { color:#fff5dd !important; text-shadow:0 4px 20px rgba(0,0,0,.45) !important; }
+        .welcome-content h2 { color:#e6d5a9 !important; }
+        .welcome-content p { color:#f2f0e4 !important; }
+        #enterButton {
+            background:linear-gradient(135deg,#e7bf68,#c88d43) !important;
+            color:#243b29 !important; border:2px solid #f4d994 !important;
+            border-radius:10px !important; font-weight:900 !important;
+        }
+        .profile-container { background:#dce6d2 !important; }
+        .profile-header { background:linear-gradient(105deg,#123724,#376b43) !important; }
+        .profile-section { background:linear-gradient(145deg,#edf0dc,#d8e4cb) !important; }
+        .profile-section-title { color:#214a31 !important; border-color:#a9bd8c !important; }
+        .profile-info-card { background:#c9dcbf !important; color:#294532 !important; }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip { background:#f0ead7 !important; }
+        .popup-layer-title { background:#d6e2c6 !important; color:#214a31 !important; }
+        @media(max-width:700px) {
+            #sidebar { background:linear-gradient(180deg,#183f2c,#294d32) !important; }
+            .main-toolbar { background:#d9c9a7 !important; }
+        }
+
+</style>
 </head>
 
 <body>
