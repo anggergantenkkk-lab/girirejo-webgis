@@ -1492,6 +1492,14 @@
                 </select>
                 <label class="redesign-label" for="attributeValueInput">Jenis Tutupan Lahan / kata kunci</label>
                 <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Sawah, Pekarangan, Kebun Campuran">
+                <div id="persilAreaFilters" style="display:none;margin-top:12px;padding:11px;background:#f3f7f1;border:1px solid #dce8dc;border-radius:8px;">
+                    <div class="redesign-label" style="margin-bottom:8px;">FILTER LUAS PERSIL (m²)</div>
+                    <label class="redesign-label" for="areaLessThanInput">Luas kurang dari (m²)</label>
+                    <input class="redesign-input" type="number" id="areaLessThanInput" min="0" step="0.01" placeholder="Contoh: 500">
+                    <label class="redesign-label" for="areaGreaterThanInput" style="margin-top:9px;">Luas lebih dari (m²)</label>
+                    <input class="redesign-input" type="number" id="areaGreaterThanInput" min="0" step="0.01" placeholder="Contoh: 100">
+                    <p class="redesign-help" style="margin-top:7px;">Isi salah satu atau keduanya. Jika keduanya diisi, hasil berada di antara kedua batas tersebut.</p>
+                </div>
                 <button class="redesign-action" onclick="searchFeatureByAttribute()">Cari Objek</button>
                 <button class="toolbar-button" style="width:100%;margin-top:7px;" onclick="clearAttributeSearch()">Hapus Hasil Pencarian</button>
                 <div id="attributeSearchStatus" aria-live="polite">Masukkan nama jenis tutupan lahan atau kata kunci yang ingin dicari</div>
@@ -3532,6 +3540,20 @@
 
         let attributeSearchHighlight = null;
 
+        const attributeLayerSelect = document.getElementById("attributeLayerSelect");
+        const persilAreaFilters = document.getElementById("persilAreaFilters");
+
+        function updatePersilAreaFilterVisibility() {
+            if (persilAreaFilters && attributeLayerSelect) {
+                persilAreaFilters.style.display = attributeLayerSelect.value === "persil" ? "block" : "none";
+            }
+        }
+
+        if (attributeLayerSelect) {
+            attributeLayerSelect.addEventListener("change", updatePersilAreaFilterVisibility);
+            updatePersilAreaFilterVisibility();
+        }
+
         function clearAttributeSearch() {
             if (attributeSearchHighlight) {
                 map.removeLayer(attributeSearchHighlight);
@@ -3544,12 +3566,49 @@
             const key = document.getElementById("attributeLayerSelect").value;
             const query = document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID");
             const status = document.getElementById("attributeSearchStatus");
-            if (!query) { status.textContent = "Masukkan kata kunci atau nilai atribut terlebih dahulu."; return; }
+            const lessThanInput = document.getElementById("areaLessThanInput");
+            const greaterThanInput = document.getElementById("areaGreaterThanInput");
+            const maxArea = key === "persil" && lessThanInput.value.trim() !== ""
+                ? Number(lessThanInput.value) : null;
+            const minArea = key === "persil" && greaterThanInput.value.trim() !== ""
+                ? Number(greaterThanInput.value) : null;
+
+            if (maxArea !== null && (!Number.isFinite(maxArea) || maxArea < 0)) {
+                status.textContent = "Masukkan batas luas kurang dari yang valid (m²).";
+                return;
+            }
+            if (minArea !== null && (!Number.isFinite(minArea) || minArea < 0)) {
+                status.textContent = "Masukkan batas luas lebih dari yang valid (m²).";
+                return;
+            }
+            if (maxArea !== null && minArea !== null && minArea >= maxArea) {
+                status.textContent = "Batas luas lebih dari harus lebih kecil daripada batas luas kurang dari.";
+                return;
+            }
+            if (!query && maxArea === null && minArea === null) {
+                status.textContent = "Masukkan kata kunci atau isi salah satu filter luas persil.";
+                return;
+            }
+
             status.textContent = "Sedang mencari objek...";
             try {
                 const data = await getGeoJSONData(key);
                 const matches = data.features.filter(function(feature) {
                     const props = feature.properties || {};
+
+                    // Filter luas diterapkan pada setiap fitur/bidang Persil.
+                    // Satu fitur MultiPolygon Persil dihitung sebagai satu bidang.
+                    if (key === "persil" && (maxArea !== null || minArea !== null)) {
+                        if (!feature.geometry || !["Polygon", "MultiPolygon"].includes(feature.geometry.type)) {
+                            return false;
+                        }
+                        const areaM2 = turf.area(feature);
+                        if (maxArea !== null && !(areaM2 < maxArea)) return false;
+                        if (minArea !== null && !(areaM2 > minArea)) return false;
+                    }
+
+                    if (!query) return true;
+
                     // Tutupan lahan dicari khusus berdasarkan atribut "jenis".
                     // Layer Persil dan ZNT tetap dapat dicari melalui seluruh atributnya.
                     const values = key === "tutupan"
@@ -3591,7 +3650,9 @@
                     map.openPopup(createFeaturePopup(layerTitles[key],first,0), bounds.getCenter());
                 }
                 status.textContent = matches.length.toLocaleString("id-ID") + " objek ditemukan pada " + layerTitles[key] +
-                    (key === "tutupan" ? " berdasarkan atribut jenis." : " berdasarkan atribut data.") + " Peta diarahkan ke hasil pencarian.";
+                    (key === "tutupan" ? " berdasarkan atribut jenis." : key === "persil" && (maxArea !== null || minArea !== null)
+                        ? " berdasarkan kata kunci dan/atau filter luas persil (m²)." : " berdasarkan atribut data.") +
+                    " Peta diarahkan ke hasil pencarian.";
             } catch (error) {
                 console.error("Pencarian atribut gagal:", error);
                 status.textContent = "Pencarian gagal: " + error.message;
