@@ -2023,7 +2023,10 @@
 
 
     /* ===== MODUL PENGAJUAN DATA & LOGIN GOOGLE ===== */
-    .submission-actions{position:fixed;z-index:1300;top:112px;right:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 36px)}
+    .submission-actions{position:static;z-index:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:none;margin:0 4px}
+    .header-right .submission-actions button{white-space:nowrap;padding:8px 12px;font-size:12px;border-radius:8px}
+    @media(max-width:900px){header{height:auto;min-height:64px;padding:10px 14px;gap:8px;flex-wrap:wrap}.header-right{gap:8px;flex-wrap:wrap}.header-right>span{display:none}.header-right .submission-actions{order:0}}
+    @media(max-width:650px){.header-right{width:100%;justify-content:flex-start}.header-right .submission-actions{justify-content:flex-start}.header-right .submission-actions button{font-size:11px;padding:7px 9px}}
     .submission-actions button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px #0002}
     #openProposalBtn{background:#d5ad55;color:#173b29}
     #openAccountBtn{background:#214b34;color:#fff;border:1px solid #d5ad55}
@@ -2052,7 +2055,7 @@
     .proposal-item textarea{width:100%;min-height:55px}
     .proposal-actions-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
     .proposal-status{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf1e9;font-size:11px;font-weight:700}
-    @media(max-width:650px){.submission-actions{top:104px;right:8px}.submission-actions button{padding:8px 10px;font-size:12px}.proposal-grid{grid-template-columns:1fr}.proposal-field.full{grid-column:auto}.proposal-card{padding:16px}}
+    @media(max-width:650px){.proposal-grid{grid-template-columns:1fr}.proposal-field.full{grid-column:auto}.proposal-card{padding:16px}}
 
 </style>
 </head>
@@ -2096,6 +2099,10 @@
 
         <div class="header-right">
             <span>SISTEM INFORMASI PERTANAHAN DESA GIRIREJO</span>
+            <div class="submission-actions">
+                <button id="openProposalBtn" type="button">＋ Ajukan Data</button>
+                <button id="openAccountBtn" type="button">Login Google</button>
+            </div>
             <button class="profile-button" onclick="openProfile()">
                 PROFIL WILAYAH
             </button>
@@ -2777,11 +2784,7 @@
     </div>
 
 
-    <!-- AKSES PENGAJUAN DATA -->
-    <div class="submission-actions">
-        <button id="openProposalBtn" type="button">＋ Ajukan Data</button>
-        <button id="openAccountBtn" type="button">Login Google</button>
-    </div>
+    <!-- MODAL AKUN, PENGAJUAN, DAN VALIDASI -->
 
     <div class="proposal-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
       <div class="proposal-card" style="max-width:460px">
