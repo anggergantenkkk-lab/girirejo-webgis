@@ -3716,6 +3716,7 @@
         }
 
         function clearDrawings() {
+            if (rectangleClickHandler || rectangleMoveHandler) stopRectangleDrawing();
             drawnItems.clearLayers();
             activeMeasurementLayer = null;
             updateDigitasiObjectCount();
