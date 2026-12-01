@@ -1834,6 +1834,7 @@
                     <input type="checkbox" id="view-tutupan" checked>
                     <label for="view-tutupan">Tutupan Lahan</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-tutupan',this)">Lihat Legenda</button>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('tutupan')">⚙</button>
                     <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('tutupan')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-tutupan">Transparansi</label>
@@ -1863,6 +1864,7 @@
                     <input type="checkbox" id="view-persil">
                     <label for="view-persil">Persil</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-persil',this)">Lihat Legenda</button>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('persil')">⚙</button>
                     <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-persil">Transparansi</label>
@@ -1878,6 +1880,7 @@
                     <input type="checkbox" id="view-znt">
                     <label for="view-znt">Zona Nilai Tanah (ZNT)</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-znt',this)">Lihat Legenda</button>
+                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('znt')">⚙</button>
                     <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-znt">Transparansi</label>
@@ -2825,9 +2828,6 @@
                 (facilityKeys.includes(layerKey) ? facilityMarkerLayers[layerKey] : layers[layerKey]);
             if (!target) return;
             if (facilityKeys.includes(layerKey)) {
-                const style = facilityStyles[layerKey];
-                if (override.fillColor) style.color = override.fillColor;
-                if (override.icon) style.icon = override.icon;
                 target.eachLayer(function(marker) {
                     if (marker.setIcon) marker.setIcon(createFacilityIcon(layerKey));
                 });
@@ -3184,9 +3184,6 @@
                 const data = await getGeoJSONData(layerKey);
 
                 const style = facilityStyles[layerKey];
-                const override = getSymbolOverride(layerKey);
-                if (override.fillColor) style.color = override.fillColor;
-                if (override.icon) style.icon = override.icon;
 
                 facilityMarkerLayers[layerKey] = L.geoJSON(data, {
 
@@ -4522,6 +4519,7 @@
                         '<input type="checkbox" checked onchange="toggleCustomLayer(\'' + item.id + '\',this.checked)" aria-label="Tampilkan layer">' +
                         '<span style="width:11px;height:11px;border-radius:50%;background:' + item.color + ';flex-shrink:0"></span>' +
                         '<label style="overflow-wrap:anywhere">' + escapeHTML(item.name) + ' <small>(' + item.count + ')</small></label>' +
+                        '<button type="button" class="symbol-settings-button" title="Atur simbologi" onclick="openSymbolSettings(\'custom\',\'' + item.id + '\')">⚙</button>' +
                         '<button type="button" class="symbol-settings-button" title="Atur simbologi" onclick="openSymbolSettings(\'custom\',\'' + item.id + '\')">⚙</button>' +
                         '<button type="button" class="zoom-layer-button" title="Zoom ke layer" onclick="zoomToCustomLayer(\'' + item.id + '\')">Zoom</button>' +
                         '<button type="button" class="custom-layer-delete" title="Hapus layer" aria-label="Hapus layer ' + escapeHTML(item.name) + '" onclick="removeCustomLayer(\'' + item.id + '\')">×</button>' +
