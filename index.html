@@ -5096,6 +5096,37 @@
                 }
             }
 
+            // Tabel atribut Toponim hanya menampilkan empat informasi utama.
+            // Berlaku untuk seluruh layer fasilitas: kesehatan, pendidikan,
+            // pemerintahan, serta pertahanan dan keamanan.
+            const isToponymLayer = [
+                "Fasilitas Kesehatan",
+                "Fasilitas Pendidikan",
+                "Pemerintahan",
+                "Pertahanan dan Keamanan"
+            ].includes(layerTitle);
+
+            if (isToponymLayer) {
+                const toponymFields = new Set([
+                    "klasifikasi",
+                    "jenis",
+                    "kegiatanobjek",
+                    "namaobjek"
+                ]);
+                entries = entries.filter(function(entry) {
+                    return toponymFields.has(normalizeField(entry[0]));
+                }).map(function(entry) {
+                    const normalizedName = normalizeField(entry[0]);
+                    const displayNames = {
+                        klasifikasi: "Klasifikasi",
+                        jenis: "Jenis",
+                        kegiatanobjek: "Kegiatan Objek",
+                        namaobjek: "Nama Objek"
+                    };
+                    return [displayNames[normalizedName], entry[1]];
+                });
+            }
+
             if (entries.length === 0) {
 
                 html += '<div class="popup-empty">';
