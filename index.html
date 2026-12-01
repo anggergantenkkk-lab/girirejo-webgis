@@ -2722,16 +2722,6 @@
                         </select>
                     </div>
                     <div class="digitasi-control digitasi-wide">
-                        <label for="digitasiLayerSelect">Layer Peta</label>
-                        <select id="digitasiLayerSelect" class="digitasi-select">
-                            <option value="batas">Administrasi</option>
-                            <option value="tutupan">Penggunaan Lahan</option>
-                            <option value="persil">Bidang Tanah</option>
-                            <option value="znt">ZNT</option>
-                            <option value="drawn">Hasil Digitasi</option>
-                        </select>
-                    </div>
-                    <div class="digitasi-control digitasi-wide">
                         <label>Pilih Bentuk</label>
                         <div class="digitasi-shapes">
                             <button type="button" onclick="startDrawing('polygon')" title="Gambar polygon">⬠ Polygon</button>
@@ -4408,15 +4398,14 @@
         }
 
         async function downloadShapefile() {
-            const selected = document.getElementById("digitasiLayerSelect").value;
             try {
                 if (typeof shpwrite === "undefined" || !shpwrite.zip) {
                     throw new Error("Pustaka ekspor Shapefile belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.");
                 }
 
                 const fileBase = "hasil_digitasi";
-                if (selected === "drawn" && !drawnItems.getLayers().length) {
-                    alert("Belum ada hasil digitasi untuk diunduh.");
+                if (!drawnItems.getLayers().length) {
+                    alert("Belum ada hasil digitasi untuk diunduh. Gambar objek terlebih dahulu.");
                     return;
                 }
 
@@ -4438,30 +4427,22 @@
                     }
                 }
 
-                let data;
-                if (selected === "drawn") {
-                    // Salin nama dari Daftar Hasil Digitasi ke atribut DBF bernama "jenis".
-                    // ArcGIS akan menambahkan kolom sistem FID dan Shape saat membuka SHP.
-                    data = drawnItems.toGeoJSON();
-                    const digitasiLayers = drawnItems.getLayers();
-                    const digitasiCounters = { Polygon: 0, Polyline: 0, Titik: 0, Rectangle: 0 };
+                // Ekspor hanya objek yang dibuat melalui alat digitasi WEBGIS.
+                // Nama pada Daftar Hasil Digitasi disimpan sebagai atribut DBF "jenis".
+                data = drawnItems.toGeoJSON();
+                const digitasiLayers = drawnItems.getLayers();
+                const digitasiCounters = { Polygon: 0, Polyline: 0, Titik: 0, Rectangle: 0 };
 
-                    data.features.forEach(function(feature, index) {
-                        const layer = digitasiLayers[index];
-                        if (!layer) return;
+                data.features.forEach(function(feature, index) {
+                    const layer = digitasiLayers[index];
+                    if (!layer) return;
 
-                        const type = digitasiTypeLabel(layer);
-                        digitasiCounters[type] = (digitasiCounters[type] || 0) + 1;
-                        const defaultName = type + " " + digitasiCounters[type];
-                        const digitasiName = String(layer._digitasiName || defaultName).trim();
-
-                        // Hanya satu kolom atribut buatan pengguna: jenis.
-                        // FID dan Shape merupakan kolom sistem yang ditampilkan ArcGIS.
-                        feature.properties = { jenis: digitasiName || defaultName };
-                    });
-                } else {
-                    data = await getGeoJSONData(selected);
-                }
+                    const type = digitasiTypeLabel(layer);
+                    digitasiCounters[type] = (digitasiCounters[type] || 0) + 1;
+                    const defaultName = type + " " + digitasiCounters[type];
+                    const digitasiName = String(layer._digitasiName || defaultName).trim();
+                    feature.properties = { jenis: digitasiName || defaultName };
+                });
 
                 const blob = await shpwrite.zip(data, {
                     folder: fileBase,
