@@ -3161,6 +3161,18 @@
                 }, []);
             }
 
+            // Hitung luas setiap bidang persil langsung dari geometri GeoJSON.
+            // Turf menghitung luas dalam m²; dibagi 10.000 untuk memperoleh hektare.
+            const isPersilFeature =
+                layerTitle === "Peta Persil Girirejo" &&
+                feature.geometry &&
+                ["Polygon", "MultiPolygon"].includes(feature.geometry.type);
+
+            if (isPersilFeature) {
+                const luasPersilHa = turf.area(feature) / 10000;
+                entries.push(["Luas Persil (Ha)", luasPersilHa.toFixed(4)]);
+            }
+
             if (hasLandcoverFields) {
                 entries = entries.reduce(function(result, entry) {
                     const normalizedName = normalizeField(entry[0]);
