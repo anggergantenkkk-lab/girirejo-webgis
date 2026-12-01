@@ -1037,6 +1037,36 @@
             border:1px solid #e0e7de; border-radius:7px; padding:11px; margin-bottom:11px;
             background:#fff;
         }
+        .toponym-control-group {
+            padding: 13px 11px 10px;
+            border: 1px solid #d7e4d3;
+            border-radius: 11px;
+            background: linear-gradient(135deg,#f3f8f0,#ffffff);
+        }
+        .toponym-control-list { display:grid; gap:7px; }
+        .toponym-control-row {
+            display:grid;
+            grid-template-columns:30px minmax(0,1fr) 17px auto;
+            align-items:center;
+            gap:7px;
+            padding:8px 6px;
+            border:1px solid #e3ebe0;
+            border-radius:8px;
+            background:#fff;
+            color:#344b39;
+            font-size:11px;
+            font-weight:700;
+        }
+        .toponym-control-row .facility-legend-icon {
+            width:27px;height:27px;font-size:15px;
+        }
+        .toponym-control-row label { cursor:pointer; }
+        .toponym-control-row input[type="checkbox"] {
+            width:16px;height:16px;accent-color:#285438;cursor:pointer;
+        }
+        .toponym-control-row .zoom-layer-button {
+            min-width:43px;padding:5px 7px;
+        }
         .redesign-layer-head { display:flex; align-items:center; gap:8px; }
         .redesign-layer-head input { width:16px; height:16px; accent-color:#285438; }
         .redesign-layer-head label { flex:1; font-size:12px; font-weight:700; color:#344438; cursor:pointer; }
@@ -2755,35 +2785,7 @@
 
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
-                <div class="toponym-group">
-                    <div class="toponym-group-title">
-                        <span>📍</span>
-                        <strong>Toponim</strong>
-                        <span class="toponym-count">4 jenis</span>
-                    </div>
-                    <div class="toponym-layer-list">
-                        <div class="layer-item">
-                            <input type="checkbox" id="kesehatan">
-                            <label for="kesehatan">Kesehatan</label>
-                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
-                        </div>
-                        <div class="layer-item">
-                            <input type="checkbox" id="pendidikan">
-                            <label for="pendidikan">Pendidikan</label>
-                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
-                        </div>
-                        <div class="layer-item">
-                            <input type="checkbox" id="pemerintahan">
-                            <label for="pemerintahan">Pemerintahan</label>
-                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
-                        </div>
-                        <div class="layer-item">
-                            <input type="checkbox" id="pertahanan">
-                            <label for="pertahanan">Pertahanan dan Keamanan</label>
-                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
-                        </div>
-                    </div>
-                </div>
+
 
             </div>
 
@@ -2972,6 +2974,37 @@
                     <div class="legend-item"><span class="legend-color" style="background:#65A765"></span>Nilai Rendah</div>
                     <div class="legend-item"><span class="legend-color" style="background:#E9C46A"></span>Nilai Menengah</div>
                     <div class="legend-item"><span class="legend-color" style="background:#D9534F"></span>Nilai Tinggi / Lainnya</div>
+                </div>
+            </div>
+
+            <div class="redesign-section toponym-control-group">
+                <div class="redesign-panel-title">TOPONIM</div>
+                <p class="redesign-help">Centang kategori untuk menampilkan lokasi fasilitas pada peta.</p>
+                <div class="toponym-control-list">
+                    <div class="toponym-control-row">
+                        <span class="facility-legend-icon" style="background:#C62828;">✚</span>
+                        <label for="kesehatan">Kesehatan</label>
+                        <input type="checkbox" id="kesehatan">
+                        <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
+                    </div>
+                    <div class="toponym-control-row">
+                        <span class="facility-legend-icon" style="background:#1565C0;">📖</span>
+                        <label for="pendidikan">Pendidikan</label>
+                        <input type="checkbox" id="pendidikan">
+                        <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
+                    </div>
+                    <div class="toponym-control-row">
+                        <span class="facility-legend-icon" style="background:#2E6B45;">🏛</span>
+                        <label for="pemerintahan">Pemerintahan</label>
+                        <input type="checkbox" id="pemerintahan">
+                        <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
+                    </div>
+                    <div class="toponym-control-row">
+                        <span class="facility-legend-icon" style="background:#424B54;">🛡</span>
+                        <label for="pertahanan">Pertahanan dan Keamanan</label>
+                        <input type="checkbox" id="pertahanan">
+                        <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
+                    </div>
                 </div>
             </div>
 
@@ -3323,10 +3356,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- shp-write 0.3.2 memakai API JSZip lama; gunakan JSZip 2.6.1 agar ekspor ZIP SHP kompatibel. -->
+    <!-- Muat shpjs lebih dahulu. shp-write 0.3.2 membutuhkan API JSZip 2.x,
+         sehingga JSZip 2.6.1 harus menjadi global terakhir sebelum shp-write. -->
+    <script src="https://unpkg.com/shpjs@latest/dist/shp.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.6.1/jszip.min.js"></script>
     <script src="https://unpkg.com/shp-write@0.3.2/shpwrite.js"></script>
-    <script src="https://unpkg.com/shpjs@latest/dist/shp.min.js"></script>
     <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
 
     <script>
