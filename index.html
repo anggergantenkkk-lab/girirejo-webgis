@@ -1634,22 +1634,22 @@
             <div class="panel">
                 <div class="panel-title">Legenda Tutupan Lahan</div>
 
-                <div class="legend-item"><span class="legend-color" style="background:#F21D20"></span>Jalan</div>
-                <div class="legend-item"><span class="legend-color" style="background:#B7FF9B"></span>Kebun Campuran</div>
-                <div class="legend-item"><span class="legend-color" style="background:#49D500"></span>Permukaan/Lapangan Diperkeras</div>
-                <div class="legend-item"><span class="legend-color" style="background:#FFC5B7"></span>Bangunan Hunian</div>
-                <div class="legend-item"><span class="legend-color" style="background:#CECECE"></span>Pekarangan</div>
-                <div class="legend-item"><span class="legend-color" style="background:#E8F5E2"></span>Sawah</div>
-                <div class="legend-item"><span class="legend-color" style="background:#66FFFF"></span>Sungai</div>
-                <div class="legend-item"><span class="legend-color" style="background:#FFFF80"></span>Tegalan/Ladang</div>
-                <div class="legend-item"><span class="legend-color" style="background:#FFAD83"></span>Bangunan Industri</div>
-                <div class="legend-item"><span class="legend-color" style="background:#E3AEBB"></span>Bangunan Kesehatan</div>
-                <div class="legend-item"><span class="legend-color" style="background:#E4D2A5"></span>Bangunan Pendidikan</div>
-                <div class="legend-item"><span class="legend-color" style="background:#F9C1D4"></span>Perdagangan dan Jasa</div>
-                <div class="legend-item"><span class="legend-color" style="background:#AAA1B9"></span>Bangunan Peribadatan</div>
-                <div class="legend-item"><span class="legend-color" style="background:#C49A7D"></span>Bangunan Perkantoran</div>
-                <div class="legend-item"><span class="legend-color" style="background:#BDBD6D"></span>Pertahanan dan Keamanan</div>
-                <div class="legend-item"><span class="legend-color" style="background:#E0D0A3"></span>Bangunan Utilitas</div>
+                <div class="legend-item"><span class="legend-color" style="background:#B7B7B7"></span>Jalan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#76A96B"></span>Kebun Campuran</div>
+                <div class="legend-item"><span class="legend-color" style="background:#969696"></span>Permukaan/Lapangan Diperkeras</div>
+                <div class="legend-item"><span class="legend-color" style="background:#E6A1A1"></span>Bangunan Hunian</div>
+                <div class="legend-item"><span class="legend-color" style="background:#C6D6A3"></span>Pekarangan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#D7E8A3"></span>Sawah</div>
+                <div class="legend-item"><span class="legend-color" style="background:#6EC6E8"></span>Sungai</div>
+                <div class="legend-item"><span class="legend-color" style="background:#F2D36B"></span>Tegalan/Ladang</div>
+                <div class="legend-item"><span class="legend-color" style="background:#B59ACB"></span>Bangunan Industri</div>
+                <div class="legend-item"><span class="legend-color" style="background:#E7A6C8"></span>Bangunan Kesehatan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#F3D28B"></span>Bangunan Pendidikan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#F4B183"></span>Perdagangan dan Jasa</div>
+                <div class="legend-item"><span class="legend-color" style="background:#B4A7D6"></span>Bangunan Peribadatan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#C9A27E"></span>Bangunan Perkantoran</div>
+                <div class="legend-item"><span class="legend-color" style="background:#9EAD7A"></span>Pertahanan dan Keamanan</div>
+                <div class="legend-item"><span class="legend-color" style="background:#AAB7C4"></span>Bangunan Utilitas</div>
             </div>
 
             <div class="panel">
@@ -2540,33 +2540,38 @@
 
         function getLandcoverStyle(feature) {
             const properties = feature.properties || {};
-            const category = String(properties.jenis || properties.tema || "").trim();
+            const rawCategory = properties.jenis || properties.JENIS || properties.tema || "";
+            const category = String(rawCategory).trim().toLocaleLowerCase("id-ID");
+
+            // Palet visual PGT (Penggunaan Tanah): warna dibedakan menurut
+            // kelompok penggunaan tanah. Nilai warna diterapkan konsisten
+            // pada poligon dan legenda WEBGIS.
             const colors = {
-                "Jalan": "#F21D20",
-                "Kebun Campuran": "#B7FF9B",
-                "Permukaan/Lapangan Diperkeras": "#49D500",
-                "Bangunan Hunian": "#FFC5B7",
-                "Pekarangan": "#CECECE",
-                "Sawah": "#E8F5E2",
-                "Sungai": "#66FFFF",
-                "Tegalan/Ladang": "#FFFF80",
-                "Bangunan Industri": "#FFAD83",
-                "Bangunan Kesehatan": "#E3AEBB",
-                "Bangunan Pendidikan": "#E4D2A5",
-                "Bangunan Perdagangan dan Jasa": "#F9C1D4",
-                "Perdagangan dan Jasa": "#F9C1D4",
-                "Bangunan Peribadatan": "#AAA1B9",
-                "Bangunan Perkantoran": "#C49A7D",
-                "Bangunan Pertahanan dan Keamanan": "#BDBD6D",
-                "Bangunan Utilitas": "#E0D0A3"
+                "jalan": "#B7B7B7",
+                "permukaan/lapangan diperkeras": "#969696",
+                "bangunan hunian": "#E6A1A1",
+                "sawah": "#D7E8A3",
+                "sungai": "#6EC6E8",
+                "tegalan/ladang": "#F2D36B",
+                "bangunan industri": "#B59ACB",
+                "bangunan kesehatan": "#E7A6C8",
+                "bangunan pendidikan": "#F3D28B",
+                "kebun campuran": "#76A96B",
+                "pekarangan": "#C6D6A3",
+                "bangunan perdagangan dan jasa": "#F4B183",
+                "perdagangan dan jasa": "#F4B183",
+                "bangunan peribadatan": "#B4A7D6",
+                "bangunan perkantoran": "#C9A27E",
+                "bangunan pertahanan dan keamanan": "#9EAD7A",
+                "bangunan utilitas": "#AAB7C4"
             };
-            const color = colors[category] || "#A8B5A0";
+            const color = colors[category] || "#C8C8C8";
             return {
                 color: "#59665A",
-                weight: 0.8,
-                opacity: 0.85,
+                weight: 0.7,
+                opacity: 0.9,
                 fillColor: color,
-                fillOpacity: 0.78
+                fillOpacity: 0.82
             };
         }
 
