@@ -873,6 +873,7 @@
         }
         .toolbar-button:hover { background:#e7f0e5; border-color:#9bb69a; }
         .toolbar-select { width:auto; min-width:145px; padding:7px 9px; font-size:12px; }
+        .toolbar-label { font-size:12px; font-weight:700; color:#285438; }
         .digitasi-main-button {
             border:1px solid #1457a6; background:#1769c2; color:#fff; border-radius:6px;
             padding:9px 16px; font-size:12px; font-weight:800; cursor:pointer;
@@ -886,7 +887,8 @@
             box-shadow:none; padding:14px 12px; margin:0;
         }
         #searchPanel #searchToolsContent[hidden],
-        #searchPanel #digitasiDownloadPanel[hidden] { display:none !important; }
+        #searchPanel #digitasiDownloadPanel[hidden],
+        #searchPanel #measureToolsPanel[hidden] { display:none !important; }
         #searchPanel .digitasi-panel-grid { grid-template-columns:1fr; gap:11px; }
         #searchPanel .digitasi-panel-header { font-size:13px; }
         .digitasi-panel[hidden] { display:none; }
@@ -1016,12 +1018,21 @@
     <!-- TOOLBAR PETA -->
     <nav class="main-toolbar" aria-label="Toolbar peta">
         <div class="toolbar-group">
-            <button class="toolbar-button" onclick="map.setView([girirejoLatitude,girirejoLongitude],17);">⌂ Beranda Peta</button>
+            <label class="toolbar-label" for="topBasemapSelect">Basemap</label>
+            <select id="topBasemapSelect" class="toolbar-select" onchange="changeDigitasiBasemap(this.value)">
+                <option value="osm">OpenStreetMap</option>
+                <option value="satellite">Citra Satelit</option>
+                <option value="terrain">Terrain</option>
+            </select>
         </div>
         <div class="toolbar-group">
-            <button class="digitasi-main-button" id="digitasiPanelToggle" type="button" onclick="toggleDigitasiPanel()" aria-expanded="false">
-                ✎ Digitasi &amp; Download
-            </button>
+            <button class="toolbar-button" id="searchPanelToggle" type="button" onclick="toggleSearchPanel()" aria-expanded="false">⌕ Search</button>
+        </div>
+        <div class="toolbar-group">
+            <button class="toolbar-button" id="measurePanelToggle" type="button" onclick="toggleMeasurePanel()" aria-expanded="false">↔ Ukur</button>
+        </div>
+        <div class="toolbar-group">
+            <button class="digitasi-main-button" id="digitasiPanelToggle" type="button" onclick="toggleDigitasiPanel()" aria-expanded="false">✎ Digitasi &amp; Download</button>
         </div>
     </nav>
 
@@ -1032,6 +1043,24 @@
 
         <!-- PANEL PENCARIAN -->
         <aside id="searchPanel">
+            <section id="measureToolsPanel" class="digitasi-panel" aria-label="Panel Pengukuran" hidden>
+                <div class="digitasi-panel-header">
+                    <strong>Alat Pengukuran</strong>
+                    <button type="button" class="digitasi-close" onclick="closeToolPanels()" aria-label="Tutup panel">×</button>
+                </div>
+                <p class="tool-description">Pilih Line untuk mengukur jarak atau Polygon untuk mengukur luas bidang. Gambar langsung pada peta, lalu hasilnya tampil di bawah.</p>
+                <div class="digitasi-control digitasi-wide">
+                    <label>Pilih Alat Ukur</label>
+                    <div class="digitasi-shapes measure-shapes">
+                        <button type="button" onclick="startDrawing('polyline')">／ Line</button>
+                        <button type="button" onclick="startDrawing('polygon')">⬠ Polygon</button>
+                    </div>
+                </div>
+                <div class="measurement-box">
+                    <div class="panel-title" style="border:0;margin:0;padding:0 0 5px;">Hasil Pengukuran</div>
+                    <div id="measurementResult" class="draw-hint">Belum ada pengukuran. Pilih Line atau Polygon, kemudian gambar pada peta.</div>
+                </div>
+            </section>
             <section id="digitasiDownloadPanel" class="digitasi-panel" aria-label="Panel Digitasi dan Download" hidden>
                 <div class="digitasi-panel-header">
                     <strong>Digitasi &amp; Download</strong>
@@ -1133,7 +1162,7 @@
                     <button class="draw-tool-button danger" onclick="clearDrawings()">✕ &nbsp; Hapus Semua Gambar</button>
                     <div class="measurement-box">
                         <div class="panel-title" style="border:0;margin:0;padding:0 0 5px;">Hasil Pengukuran</div>
-                        <div id="measurementResult" class="draw-hint">Belum ada objek yang digambar. Hasil panjang, luas, dan keliling akan muncul di sini.</div>
+                        <div id="measurementResultLegacy" class="draw-hint">Belum ada objek yang digambar. Hasil panjang, luas, dan keliling akan muncul di sini.</div>
                     </div>
                     <p class="draw-hint">Catatan: hasil pengukuran dihitung dari geometri pada peta dan bersifat perkiraan. Untuk kebutuhan teknis/kadastral, gunakan data ukur dan sistem koordinat yang sesuai.</p>
                 </div>
@@ -1946,10 +1975,10 @@
         }
 
         function formatDistance(km) {
-            return km < 1 ? (km * 1000).toLocaleString('id-ID',{maximumFractionDigits:2}) + ' m' : km.toLocaleString('id-ID',{maximumFractionDigits:3}) + ' km';
+            return (km * 1000).toLocaleString('id-ID',{maximumFractionDigits:2}) + ' m';
         }
         function formatArea(m2) {
-            return m2 >= 10000 ? (m2 / 10000).toLocaleString('id-ID',{maximumFractionDigits:4}) + ' ha' : m2.toLocaleString('id-ID',{maximumFractionDigits:2}) + ' m²';
+            return (m2 / 10000).toLocaleString('id-ID',{maximumFractionDigits:4}) + ' ha';
         }
         function measurementRow(label, value) {
             return '<div class="measurement-row"><span>' + label + '</span><strong>' + value + '</strong></div>';
@@ -2033,14 +2062,34 @@
 
         basemaps.osm.addTo(map);
 
+        function closeToolPanels() {
+            const ids = ["searchToolsContent","measureToolsPanel","digitasiDownloadPanel"];
+            ids.forEach(function(id) { const el = document.getElementById(id); if (el) el.hidden = true; });
+            ["searchPanelToggle","measurePanelToggle","digitasiPanelToggle"].forEach(function(id) {
+                const btn = document.getElementById(id); if (btn) btn.setAttribute("aria-expanded","false");
+            });
+        }
+        function toggleSearchPanel(forceOpen) {
+            const panel = document.getElementById("searchToolsContent");
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
+            closeToolPanels();
+            panel.hidden = !shouldOpen;
+            document.getElementById("searchPanelToggle").setAttribute("aria-expanded",String(shouldOpen));
+        }
+        function toggleMeasurePanel(forceOpen) {
+            const panel = document.getElementById("measureToolsPanel");
+            const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
+            closeToolPanels();
+            panel.hidden = !shouldOpen;
+            document.getElementById("measurePanelToggle").setAttribute("aria-expanded",String(shouldOpen));
+            if (shouldOpen) document.getElementById("measurementResult").textContent = "Belum ada pengukuran. Pilih Line atau Polygon, kemudian gambar pada peta.";
+        }
         function toggleDigitasiPanel(forceOpen) {
             const panel = document.getElementById("digitasiDownloadPanel");
-            const button = document.getElementById("digitasiPanelToggle");
             const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
-            const searchTools = document.getElementById("searchToolsContent");
+            closeToolPanels();
             panel.hidden = !shouldOpen;
-            if (searchTools) searchTools.hidden = shouldOpen;
-            button.setAttribute("aria-expanded", String(shouldOpen));
+            document.getElementById("digitasiPanelToggle").setAttribute("aria-expanded",String(shouldOpen));
         }
 
         function changeDigitasiBasemap(name) {
