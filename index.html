@@ -1588,10 +1588,10 @@
             <div id="layerPanel" class="tool-panel active">
             <div class="redesign-section" id="customLayerSection">
                 <div class="redesign-panel-title">TAMBAH LAYER</div>
-                <label class="redesign-label" for="customLayerFile">Pilih file KML atau SHP (ZIP)</label>
-                <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp" />
+                <label class="redesign-label" for="customLayerFile">Pilih file KML atau komponen Shapefile</label>
+                <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp,.shx,.dbf,.prj,.cpg" multiple />
                 <button class="redesign-action" type="button" onclick="addCustomLayer()">＋ Tambahkan ke Peta</button>
-                <div class="redesign-help">KML dapat dipilih langsung. Shapefile harus dikemas dalam ZIP yang memuat .shp, .shx, dan .dbf; sertakan .prj untuk informasi proyeksi. File SHP tunggal belum didukung.</div>
+                <div class="redesign-help">KML dapat dipilih satu file. Shapefile tidak perlu ZIP: pilih file .shp beserta file pendamping dengan nama dasar yang sama (.dbf untuk atribut, .shx dan .prj disarankan). Pilih semua komponennya sekaligus dengan menekan Ctrl saat memilih file.</div>
                 <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
                 <div id="customLayerList"></div>
             </div>
@@ -4044,52 +4044,92 @@
         async function addCustomLayer() {
             const input = document.getElementById("customLayerFile");
             const status = document.getElementById("customLayerStatus");
-            const file = input && input.files ? input.files[0] : null;
+            const files = input && input.files ? Array.from(input.files) : [];
 
-            if (!file) {
-                status.textContent = "Pilih file KML atau ZIP Shapefile terlebih dahulu.";
+            if (!files.length) {
+                status.textContent = "Pilih file KML, ZIP, atau komponen Shapefile terlebih dahulu.";
                 return;
             }
 
-            const extension = file.name.split(".").pop().toLowerCase();
-            status.textContent = "Sedang membaca " + file.name + "...";
+            status.textContent = "Sedang membaca file yang dipilih...";
 
             try {
-                let parsed;
-                if (extension === "kml") {
-                    if (!window.toGeoJSON || typeof window.toGeoJSON.kml !== "function") {
-                        throw new Error("Pustaka pembaca KML belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
-                    }
-                    const xmlText = await file.text();
-                    const xml = new DOMParser().parseFromString(xmlText, "text/xml");
-                    if (xml.querySelector("parsererror")) throw new Error("Struktur file KML tidak valid.");
-                    parsed = window.toGeoJSON.kml(xml);
-                } else if (extension === "zip") {
-                    if (typeof window.shp !== "function") {
-                        throw new Error("Pustaka pembaca Shapefile belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
-                    }
-                    parsed = await window.shp(await file.arrayBuffer());
-                } else {
-                    throw new Error("Format tidak didukung. Pilih file .kml atau .zip Shapefile.");
+                if (typeof window.shp !== "function" && files.some(function(file) {
+                    return /\\.(zip|shp)$/i.test(file.name);
+                })) {
+                    throw new Error("Pustaka pembaca Shapefile belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
                 }
 
                 const collections = [];
-                if (parsed && parsed.type === "FeatureCollection") {
-                    collections.push({name: file.name.replace(/\.[^.]+$/, ""), data: parsed});
-                } else if (parsed && typeof parsed === "object") {
-                    Object.keys(parsed).forEach(function(name) {
-                        if (parsed[name] && parsed[name].type === "FeatureCollection") {
-                            collections.push({name: name, data: parsed[name]});
-                        }
-                    });
-                }
-                if (!collections.length) throw new Error("Tidak ditemukan data fitur yang dapat ditampilkan di dalam file.");
+                const kmlFiles = files.filter(function(file) { return /\\.kml$/i.test(file.name); });
+                const zipFiles = files.filter(function(file) { return /\\.zip$/i.test(file.name); });
+                const shpFiles = files.filter(function(file) { return /\\.shp$/i.test(file.name); });
 
+                if (kmlFiles.length && (zipFiles.length || shpFiles.length)) {
+                    throw new Error("Tambahkan KML atau Shapefile dalam satu proses secara terpisah.");
+                }
+
+                for (const file of kmlFiles) {
+                    if (!window.toGeoJSON || typeof window.toGeoJSON.kml !== "function") {
+                        throw new Error("Pustaka pembaca KML belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
+                    }
+                    const xml = new DOMParser().parseFromString(await file.text(), "text/xml");
+                    if (xml.querySelector("parsererror")) throw new Error("Struktur file KML tidak valid.");
+                    collections.push({name:file.name.replace(/\\.[^.]+$/, ""), data:window.toGeoJSON.kml(xml)});
+                }
+
+                for (const file of zipFiles) {
+                    const parsed = await window.shp(await file.arrayBuffer());
+                    if (parsed && parsed.type === "FeatureCollection") {
+                        collections.push({name:file.name.replace(/\\.[^.]+$/, ""), data:parsed});
+                    } else if (parsed && typeof parsed === "object") {
+                        Object.keys(parsed).forEach(function(name) {
+                            if (parsed[name] && parsed[name].type === "FeatureCollection") {
+                                collections.push({name:name, data:parsed[name]});
+                            }
+                        });
+                    }
+                }
+
+                // Shapefile dapat dipilih langsung tanpa ZIP. Pilih .shp dan file
+                // pendamping bernama dasar sama; .dbf berisi atribut, .prj proyeksi.
+                for (const shpFile of shpFiles) {
+                    const baseName = shpFile.name.replace(/\\.shp$/i, "");
+                    const companions = files.filter(function(candidate) {
+                        return candidate.name.replace(/\\.(shp|shx|dbf|prj|cpg)$/i, "").toLowerCase() === baseName.toLowerCase();
+                    });
+                    const findCompanion = function(ext) {
+                        return companions.find(function(candidate) {
+                            return candidate.name.toLowerCase().endsWith("." + ext);
+                        });
+                    };
+                    const dbfFile = findCompanion("dbf");
+                    const prjFile = findCompanion("prj");
+                    const cpgFile = findCompanion("cpg");
+                    if (!dbfFile) {
+                        throw new Error("File " + shpFile.name + " belum disertai .dbf. Pilih file .dbf dengan nama dasar yang sama agar atribut ikut terbaca.");
+                    }
+
+                    const prjText = prjFile ? await prjFile.text() : undefined;
+                    const cpgText = cpgFile ? (await cpgFile.text()).trim() : undefined;
+                    const geometries = window.shp.parseShp(await shpFile.arrayBuffer(), prjText);
+                    const attributes = window.shp.parseDbf(await dbfFile.arrayBuffer(), cpgText);
+                    const geojson = window.shp.combine([geometries, attributes]);
+                    if (!geojson || geojson.type !== "FeatureCollection") {
+                        throw new Error("Shapefile " + shpFile.name + " tidak dapat dikonversi menjadi GeoJSON.");
+                    }
+                    collections.push({name:baseName, data:geojson});
+                }
+
+                if (!collections.length) {
+                    throw new Error("Tidak ditemukan file KML atau Shapefile. Untuk SHP tanpa ZIP, pilih file .shp dan .dbf sekaligus.");
+                }
+
+                const addedLayers = [];
                 collections.forEach(function(item) {
                     const featureCount = Array.isArray(item.data.features) ? item.data.features.length : 0;
                     if (!featureCount) return;
                     const color = customLayerColors[customMapLayers.length % customLayerColors.length];
-                    // Pane khusus memastikan layer impor berada di atas layer bawaan.
                     if (!map.getPane("customUserLayers")) {
                         map.createPane("customUserLayers");
                         map.getPane("customUserLayers").style.zIndex = 650;
@@ -4097,12 +4137,12 @@
                     const leafletLayer = L.geoJSON(item.data, {
                         pane: "customUserLayers",
                         style: function() {
-                            return {color: color, weight: 2, opacity: 0.95, fillColor: color, fillOpacity: 0.28};
+                            return {color:color, weight:2, opacity:0.95, fillColor:color, fillOpacity:0.28};
                         },
                         pointToLayer: function(feature, latlng) {
                             return L.circleMarker(latlng, {
-                                pane: "customUserLayers",
-                                radius: 6, color: color, weight: 2, fillColor: color, fillOpacity: 0.9
+                                pane:"customUserLayers", radius:6, color:color, weight:2,
+                                fillColor:color, fillOpacity:0.9
                             });
                         },
                         onEachFeature: function(feature, layer) {
@@ -4116,21 +4156,22 @@
                         }
                     }).addTo(map);
 
-                    customMapLayers.push({
-                        id: "custom-layer-" + Date.now() + "-" + customMapLayers.length,
-                        name: item.name || file.name,
-                        color: color,
-                        count: featureCount,
-                        layer: leafletLayer
-                    });
+                    const record = {
+                        id:"custom-layer-" + Date.now() + "-" + customMapLayers.length,
+                        name:item.name || "Layer tambahan",
+                        color:color,
+                        count:featureCount,
+                        layer:leafletLayer
+                    };
+                    customMapLayers.push(record);
+                    addedLayers.push(record);
                 });
 
-                if (!customMapLayers.length) throw new Error("File tidak berisi fitur yang bisa ditampilkan.");
+                if (!addedLayers.length) throw new Error("File tidak berisi fitur yang bisa ditampilkan.");
                 renderCustomLayerList();
-                const added = customMapLayers.slice(-collections.length);
-                const bounds = L.featureGroup(added.map(function(item) { return item.layer; })).getBounds();
-                if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), {maxZoom: 18});
-                status.textContent = "Berhasil menambahkan " + added.length + " layer dari " + file.name + ".";
+                const bounds = L.featureGroup(addedLayers.map(function(item) { return item.layer; })).getBounds();
+                if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), {maxZoom:18});
+                status.textContent = "Berhasil menambahkan " + addedLayers.length + " layer. Layer tampil di atas layer bawaan.";
                 input.value = "";
             } catch (error) {
                 console.error("Gagal menambahkan layer:", error);
