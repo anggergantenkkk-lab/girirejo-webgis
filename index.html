@@ -339,23 +339,29 @@
             box-shadow: 0 2px 5px rgba(0,0,0,.2);
         }
 
-        /* IKON TITIK PADA PETA */
+        /* SIMBOL TOPONIM: titik lingkaran dengan warna dan ikon berbeda */
         .facility-marker {
-            width: 36px;
-            height: 36px;
-            border: 3px solid white;
-            border-radius: 50% 50% 50% 4px;
-            transform: rotate(-45deg);
+            width: 30px;
+            height: 30px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            outline: 2px solid var(--toponym-color, #285438);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 7px rgba(0,0,0,.4);
+            box-shadow: 0 1px 5px rgba(0,0,0,.38);
+            box-sizing: border-box;
+            transform: none;
         }
 
         .facility-marker span {
-            transform: rotate(45deg);
-            font-size: 18px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 800;
             line-height: 1;
+            transform: none;
+            text-shadow: 0 1px 1px rgba(0,0,0,.18);
         }
 
         .search-button {
@@ -2785,25 +2791,25 @@
 
             <!-- LEGENDA FASILITAS -->
             <div class="panel">
-                <div class="panel-title">Legenda Fasilitas</div>
+                <div class="panel-title">Legenda Toponim</div>
 
                 <div class="legend-item">
-                    <span class="facility-legend-icon" style="background:#DC4545;">🏥</span>
-                    Fasilitas Kesehatan
+                    <span class="facility-legend-icon" style="background:#C62828;">✚</span>
+                    Kesehatan
                 </div>
 
                 <div class="legend-item">
-                    <span class="facility-legend-icon" style="background:#2878D0;">🎓</span>
-                    Fasilitas Pendidikan
+                    <span class="facility-legend-icon" style="background:#1565C0;">📖</span>
+                    Pendidikan
                 </div>
 
                 <div class="legend-item">
-                    <span class="facility-legend-icon" style="background:#269B65;">🏛️</span>
+                    <span class="facility-legend-icon" style="background:#2E6B45;">🏛</span>
                     Pemerintahan
                 </div>
 
                 <div class="legend-item">
-                    <span class="facility-legend-icon" style="background:#8B59B5;">🛡️</span>
+                    <span class="facility-legend-icon" style="background:#424B54;">🛡</span>
                     Pertahanan dan Keamanan
                 </div>
             </div>
@@ -3625,26 +3631,14 @@
         // PENGATURAN IKON DAN WARNA FASILITAS
         // =========================================
 
+        // Simbol toponim memakai bentuk titik dan warna kontras yang konsisten.
+        // Palet ini merupakan penerapan kartografis yang mengacu pada kaidah
+        // keterbacaan peta; bukan klaim kode warna resmi SNI/ATR-BPN.
         const facilityStyles = {
-            kesehatan: {
-                color: "#DC4545",
-                icon: "🏥"
-            },
-
-            pendidikan: {
-                color: "#2878D0",
-                icon: "🎓"
-            },
-
-            pemerintahan: {
-                color: "#269B65",
-                icon: "🏛️"
-            },
-
-            pertahanan: {
-                color: "#8B59B5",
-                icon: "🛡️"
-            }
+            kesehatan: {color:"#C62828", icon:"✚", symbol:"Kesehatan"},
+            pendidikan: {color:"#1565C0", icon:"📖", symbol:"Pendidikan"},
+            pemerintahan: {color:"#2E6B45", icon:"🏛", symbol:"Pemerintahan"},
+            pertahanan: {color:"#424B54", icon:"🛡", symbol:"Pertahanan dan Keamanan"}
         };
 
         const facilityKeys = [
@@ -4515,13 +4509,12 @@
                 className: "facility-div-icon",
                 html:
                     '<div class="facility-marker" style="background:' +
-                    markerColor +
-                    '"><span>' +
-                    markerIcon +
-                    '</span></div>',
-                iconSize: [36, 36],
-                iconAnchor: [18, 34],
-                popupAnchor: [0, -32]
+                    markerColor + ';--toponym-color:' + markerColor +
+                    '" role="img" aria-label="' + (style.symbol || layerTitles[layerKey]) +
+                    '"><span>' + markerIcon + '</span></div>',
+                iconSize: [34, 34],
+                iconAnchor: [17, 17],
+                popupAnchor: [0, -18]
             });
         }
 
