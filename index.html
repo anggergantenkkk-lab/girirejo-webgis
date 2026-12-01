@@ -1491,7 +1491,26 @@
                     <option value="znt">Zona Nilai Tanah (ZNT)</option>
                 </select>
                 <label class="redesign-label" id="attributeSearchFieldLabel" for="attributeValueInput">Jenis Tutupan Lahan</label>
-                <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Sawah, Pekarangan, Kebun Campuran">
+                <select class="redesign-select" id="attributeValueInput">
+                    <option value="">Pilih Jenis Tutupan Lahan</option>
+                    <option value="Bangunan Hunian">Bangunan Hunian</option>
+                    <option value="Bangunan Industri">Bangunan Industri</option>
+                    <option value="Bangunan Kesehatan">Bangunan Kesehatan</option>
+                    <option value="Bangunan Pendidikan">Bangunan Pendidikan</option>
+                    <option value="Bangunan Perdagangan dan Jasa">Bangunan Perdagangan dan Jasa</option>
+                    <option value="Bangunan Peribadatan">Bangunan Peribadatan</option>
+                    <option value="Bangunan Perkantoran">Bangunan Perkantoran</option>
+                    <option value="Bangunan Pertahanan dan Keamanan">Bangunan Pertahanan dan Keamanan</option>
+                    <option value="Bangunan Utilitas">Bangunan Utilitas</option>
+                    <option value="Jalan">Jalan</option>
+                    <option value="Kebun Campuran">Kebun Campuran</option>
+                    <option value="Pekarangan">Pekarangan</option>
+                    <option value="Permukaan/Lapangan Diperkeras">Permukaan/Lapangan Diperkeras</option>
+                    <option value="Sawah">Sawah</option>
+                    <option value="Sungai">Sungai</option>
+                    <option value="Tegalan/Ladang">Tegalan/Ladang</option>
+                </select>
+                <input class="redesign-input" type="text" id="zntKeywordInput" placeholder="Masukkan kata kunci pencarian" style="display:none;">
                 <select class="redesign-select" id="persilStatusSelect" style="display:none;margin-top:7px;">
                     <option value="">Semua Status Persil</option>
                     <option value="Bidang Terdaftar">Terdaftar</option>
@@ -3677,15 +3696,21 @@
         const attributeSearchFieldLabel = document.getElementById("attributeSearchFieldLabel");
 
         function updatePersilAreaFilterVisibility() {
-            const isPersil = attributeLayerSelect && attributeLayerSelect.value === "persil";
+            const selectedLayer = attributeLayerSelect ? attributeLayerSelect.value : "tutupan";
+            const isPersil = selectedLayer === "persil";
+            const isTutupan = selectedLayer === "tutupan";
+
             if (persilAreaFilters) {
                 persilAreaFilters.style.display = isPersil ? "block" : "none";
             }
-            // Untuk Persil, pencarian kata kunci diganti dropdown status
-            // sesuai nilai atribut STATUS pada tabel Persil.
             if (attributeValueInput) {
-                attributeValueInput.style.display = isPersil ? "none" : "block";
-                if (isPersil) attributeValueInput.value = "";
+                attributeValueInput.style.display = isTutupan ? "block" : "none";
+                if (!isTutupan) attributeValueInput.value = "";
+            }
+            const zntKeywordInput = document.getElementById("zntKeywordInput");
+            if (zntKeywordInput) {
+                zntKeywordInput.style.display = selectedLayer === "znt" ? "block" : "none";
+                if (selectedLayer !== "znt") zntKeywordInput.value = "";
             }
             if (persilStatusSelect) {
                 persilStatusSelect.style.display = isPersil ? "block" : "none";
@@ -3694,10 +3719,12 @@
             if (attributeSearchFieldLabel) {
                 attributeSearchFieldLabel.textContent = isPersil
                     ? "Status Persil"
-                    : attributeLayerSelect.value === "tutupan"
+                    : isTutupan
                         ? "Jenis Tutupan Lahan"
                         : "Kata Kunci Pencarian";
-                attributeSearchFieldLabel.htmlFor = isPersil ? "persilStatusSelect" : "attributeValueInput";
+                attributeSearchFieldLabel.htmlFor = isPersil
+                    ? "persilStatusSelect"
+                    : isTutupan ? "attributeValueInput" : "zntKeywordInput";
             }
         }
 
@@ -3744,7 +3771,9 @@
                 ? document.getElementById("persilStatusSelect").value : "";
             const query = key === "persil"
                 ? ""
-                : document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID");
+                : key === "tutupan"
+                    ? document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID")
+                    : document.getElementById("zntKeywordInput").value.trim().toLocaleLowerCase("id-ID");
             const status = document.getElementById("attributeSearchStatus");
             const lessThanInput = document.getElementById("areaLessThanInput");
             const greaterThanInput = document.getElementById("areaGreaterThanInput");
@@ -3769,7 +3798,11 @@
                 status.textContent = "Pilih status Persil atau isi salah satu filter luas.";
                 return;
             }
-            if (key !== "persil" && !query) {
+            if (key === "tutupan" && !query) {
+                status.textContent = "Silakan pilih jenis tutupan lahan terlebih dahulu.";
+                return;
+            }
+            if (key === "znt" && !query) {
                 status.textContent = "Masukkan kata kunci pencarian.";
                 return;
             }
