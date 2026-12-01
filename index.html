@@ -2623,6 +2623,11 @@
 
             const visibleLayers = Object.keys(layers).filter(function(key) {
 
+                // Batas administrasi hanya sebagai garis/panduan wilayah, tanpa popup.
+                if (key === "batas") {
+                    return false;
+                }
+
                 const checked =
                     document.getElementById(key).checked;
 
