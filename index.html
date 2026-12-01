@@ -4208,10 +4208,16 @@
 
         function restoreHighlightedDigitasiLayer() {
             if (!highlightedDigitasiLayer) return;
-            if (drawnItems.hasLayer(highlightedDigitasiLayer) &&
-                highlightedDigitasiLayer._digitasiOriginalStyle &&
-                typeof highlightedDigitasiLayer.setStyle === 'function') {
-                highlightedDigitasiLayer.setStyle(highlightedDigitasiLayer._digitasiOriginalStyle);
+            if (drawnItems.hasLayer(highlightedDigitasiLayer)) {
+                if (highlightedDigitasiLayer._digitasiOriginalStyle &&
+                    typeof highlightedDigitasiLayer.setStyle === 'function') {
+                    highlightedDigitasiLayer.setStyle(highlightedDigitasiLayer._digitasiOriginalStyle);
+                }
+                if (highlightedDigitasiLayer._digitasiOriginalIcon &&
+                    typeof highlightedDigitasiLayer.setIcon === 'function') {
+                    highlightedDigitasiLayer.setIcon(highlightedDigitasiLayer._digitasiOriginalIcon);
+                    highlightedDigitasiLayer.setZIndexOffset(0);
+                }
             }
             highlightedDigitasiLayer = null;
         }
@@ -4229,8 +4235,8 @@
                 if (bounds && bounds.isValid()) map.fitBounds(bounds.pad(0.18), { maxZoom: 19, animate: true });
             }
 
-            // Polygon dan Rectangle yang dipilih diberi warna sorotan.
-            if (layer instanceof L.Polygon) {
+            // Sorot semua jenis objek: bidang, garis, maupun titik.
+            if (typeof layer.setStyle === 'function') {
                 if (!layer._digitasiOriginalStyle) {
                     const options = layer.options || {};
                     layer._digitasiOriginalStyle = {
@@ -4241,17 +4247,31 @@
                         fillOpacity: options.fillOpacity,
                         dashArray: options.dashArray,
                         lineCap: options.lineCap,
-                        lineJoin: options.lineJoin
+                        lineJoin: options.lineJoin,
+                        radius: options.radius,
+                        fill: options.fill
                     };
                 }
                 layer.setStyle({
                     color: '#FF6D00',
-                    weight: 4,
+                    weight: Math.max(4, Number(layer.options.weight) || 3),
+                    opacity: 1,
                     fillColor: '#FFD54F',
-                    fillOpacity: 0.62
+                    fillOpacity: 0.75,
+                    radius: Math.max(10, Number(layer.options.radius) || 6)
                 });
                 highlightedDigitasiLayer = layer;
                 if (typeof layer.bringToFront === 'function') layer.bringToFront();
+            } else if (layer instanceof L.Marker) {
+                if (!layer._digitasiOriginalIcon) layer._digitasiOriginalIcon = layer.getIcon();
+                layer.setIcon(L.divIcon({
+                    className: 'digitasi-marker-highlight',
+                    html: '<span style="display:block;width:22px;height:22px;border-radius:50%;background:#FFD54F;border:4px solid #FF6D00;box-shadow:0 0 0 5px rgba(255,213,79,.35);"></span>',
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11]
+                }));
+                layer.setZIndexOffset(1000);
+                highlightedDigitasiLayer = layer;
             }
 
             if (typeof layer.openPopup === 'function') layer.openPopup();
