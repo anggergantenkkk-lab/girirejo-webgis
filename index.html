@@ -1418,6 +1418,8 @@
                 <div class="measurement-box">
                     <div class="panel-title" style="border:0;margin:0;padding:0 0 5px;">Hasil Pengukuran</div>
                     <div id="measurementResult" class="draw-hint">Belum ada pengukuran. Pilih Line atau Polygon, kemudian gambar pada peta.</div>
+                    <button type="button" class="draw-tool-button danger" style="margin-top:10px;" onclick="removeSelectedMeasurement()">✕ Hapus Pengukuran Terpilih</button>
+                    <p class="draw-hint">Klik garis atau polygon pada peta untuk memilih hasil pengukuran yang akan dihapus.</p>
                 </div>
             </section>
             <section id="digitasiDownloadPanel" class="digitasi-panel" aria-label="Panel Digitasi dan Download" hidden>
@@ -2348,6 +2350,7 @@
         const drawnItems = new L.FeatureGroup();
         map.addLayer(drawnItems);
         let activeDrawHandler = null;
+        let activeMeasurementLayer = null;
         let isDrawingMode = false;
         let suppressPopupUntil = 0;
 
@@ -2378,6 +2381,7 @@
         }
         function showMeasurement(layer) {
             const result = document.getElementById('measurementResult');
+            activeMeasurementLayer = layer;
             let html = '';
             if (layer instanceof L.Polyline && !(layer instanceof L.Polygon)) {
                 const line = turf.lineString(layer.getLatLngs().map(p => [p.lng,p.lat]));
@@ -2416,8 +2420,21 @@
         map.on(L.Draw.Event.EDITED, function(event) {
             event.layers.eachLayer(function(layer){ showMeasurement(layer); });
         });
+        function removeSelectedMeasurement() {
+            if (!activeMeasurementLayer || !drawnItems.hasLayer(activeMeasurementLayer)) {
+                document.getElementById('measurementResult').textContent =
+                    'Belum ada pengukuran yang dipilih. Klik garis atau polygon pada peta terlebih dahulu.';
+                return;
+            }
+            drawnItems.removeLayer(activeMeasurementLayer);
+            activeMeasurementLayer = null;
+            updateDigitasiObjectCount();
+            document.getElementById('measurementResult').textContent = 'Pengukuran terpilih berhasil dihapus.';
+        }
+
         function clearDrawings() {
             drawnItems.clearLayers();
+            activeMeasurementLayer = null;
             updateDigitasiObjectCount();
             document.getElementById('measurementResult').textContent = 'Semua gambar telah dihapus.';
             if (activeDrawHandler) { activeDrawHandler.disable(); activeDrawHandler = null; }
