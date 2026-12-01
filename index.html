@@ -880,11 +880,15 @@
         }
         .digitasi-main-button:hover,.digitasi-main-button[aria-expanded="true"] { background:#0e4f9b; }
         .digitasi-panel {
-            position:absolute; top:112px; left:50%; transform:translateX(-50%);
-            z-index:1200; width:min(430px,calc(100vw - 24px)); max-height:calc(100vh - 135px);
-            overflow-y:auto; background:#fff; border:1px solid #cbd8e8; border-radius:10px;
-            box-shadow:0 12px 32px rgba(18,42,72,.24); padding:15px;
+            position:relative; top:auto; left:auto; transform:none;
+            z-index:1; width:100%; max-height:none; overflow-y:visible;
+            background:#fff; border:0; border-radius:0;
+            box-shadow:none; padding:14px 12px; margin:0;
         }
+        #searchPanel #searchToolsContent[hidden],
+        #searchPanel #digitasiDownloadPanel[hidden] { display:none !important; }
+        #searchPanel .digitasi-panel-grid { grid-template-columns:1fr; gap:11px; }
+        #searchPanel .digitasi-panel-header { font-size:13px; }
         .digitasi-panel[hidden] { display:none; }
         .digitasi-panel-header { display:flex; align-items:center; justify-content:space-between; color:#173f70; font-size:14px; padding-bottom:10px; border-bottom:1px solid #e4ebf3; margin-bottom:12px; }
         .digitasi-close { border:0; background:transparent; color:#536579; font-size:24px; cursor:pointer; line-height:1; }
@@ -1021,67 +1025,69 @@
         </div>
     </nav>
 
-    <section id="digitasiDownloadPanel" class="digitasi-panel" aria-label="Panel Digitasi dan Download" hidden>
-        <div class="digitasi-panel-header">
-            <strong>Digitasi &amp; Download</strong>
-            <button type="button" class="digitasi-close" onclick="toggleDigitasiPanel(false)" aria-label="Tutup panel">×</button>
-        </div>
-        <div class="digitasi-panel-grid">
-            <div class="digitasi-control">
-                <label>Mode Draw</label>
-                <div class="digitasi-static-value">Output <strong>GeoJSON</strong></div>
-            </div>
-            <div class="digitasi-control">
-                <label for="digitasiBasemap">Basemap</label>
-                <select id="digitasiBasemap" class="digitasi-select" onchange="changeDigitasiBasemap(this.value)">
-                    <option value="satellite">Satelit</option>
-                    <option value="osm">OSM</option>
-                    <option value="terrain">Terrain</option>
-                </select>
-            </div>
-            <div class="digitasi-control digitasi-wide">
-                <label for="digitasiLayerSelect">Layer Peta</label>
-                <select id="digitasiLayerSelect" class="digitasi-select">
-                    <option value="batas">Administrasi</option>
-                    <option value="tutupan">Penggunaan Lahan</option>
-                    <option value="persil">Bidang Tanah</option>
-                    <option value="znt">ZNT</option>
-                    <option value="drawn">Hasil Digitasi</option>
-                </select>
-            </div>
-            <div class="digitasi-control digitasi-wide">
-                <label>Pilih Bentuk</label>
-                <div class="digitasi-shapes">
-                    <button type="button" onclick="startDrawing('polygon')" title="Gambar polygon">⬠ Polygon</button>
-                    <button type="button" onclick="startDrawing('polyline')" title="Gambar garis">／ Garis</button>
-                    <button type="button" onclick="startDrawing('marker')" title="Gambar titik">● Titik</button>
-                    <button type="button" onclick="startDrawing('rectangle')" title="Gambar kotak">▭ Kotak</button>
-                </div>
-            </div>
-            <div class="digitasi-control digitasi-wide">
-                <label>Kelola Objek</label>
-                <div class="digitasi-actions">
-                    <button type="button" onclick="editDrawnObjects()">✎ Edit Objek</button>
-                    <button type="button" class="digitasi-danger" onclick="clearDrawings()">⌫ Hapus Semua Objek</button>
-                </div>
-            </div>
-            <div class="digitasi-control digitasi-wide">
-                <label>Jumlah Objek</label>
-                <div class="digitasi-count"><strong id="digitasiObjectCount">0</strong></div>
-            </div>
-            <div class="digitasi-control digitasi-wide">
-                <label>Output Data</label>
-                <button type="button" class="digitasi-download-button" onclick="downloadShapefile()">↓ Download SHP (Shapefile)</button>
-                <small class="digitasi-note">Data akan diunduh dalam file ZIP berisi SHP, SHX, DBF, PRJ, dan komponen pendukung.</small>
-            </div>
-        </div>
-    </section>
+
 
     <div class="main-container">
 
 
         <!-- PANEL PENCARIAN -->
         <aside id="searchPanel">
+            <section id="digitasiDownloadPanel" class="digitasi-panel" aria-label="Panel Digitasi dan Download" hidden>
+                <div class="digitasi-panel-header">
+                    <strong>Digitasi &amp; Download</strong>
+                    <button type="button" class="digitasi-close" onclick="toggleDigitasiPanel(false)" aria-label="Tutup panel">×</button>
+                </div>
+                <div class="digitasi-panel-grid">
+                    <div class="digitasi-control">
+                        <label>Mode Draw</label>
+                        <div class="digitasi-static-value">Output <strong>GeoJSON</strong></div>
+                    </div>
+                    <div class="digitasi-control">
+                        <label for="digitasiBasemap">Basemap</label>
+                        <select id="digitasiBasemap" class="digitasi-select" onchange="changeDigitasiBasemap(this.value)">
+                            <option value="satellite">Satelit</option>
+                            <option value="osm">OSM</option>
+                            <option value="terrain">Terrain</option>
+                        </select>
+                    </div>
+                    <div class="digitasi-control digitasi-wide">
+                        <label for="digitasiLayerSelect">Layer Peta</label>
+                        <select id="digitasiLayerSelect" class="digitasi-select">
+                            <option value="batas">Administrasi</option>
+                            <option value="tutupan">Penggunaan Lahan</option>
+                            <option value="persil">Bidang Tanah</option>
+                            <option value="znt">ZNT</option>
+                            <option value="drawn">Hasil Digitasi</option>
+                        </select>
+                    </div>
+                    <div class="digitasi-control digitasi-wide">
+                        <label>Pilih Bentuk</label>
+                        <div class="digitasi-shapes">
+                            <button type="button" onclick="startDrawing('polygon')" title="Gambar polygon">⬠ Polygon</button>
+                            <button type="button" onclick="startDrawing('polyline')" title="Gambar garis">／ Garis</button>
+                            <button type="button" onclick="startDrawing('marker')" title="Gambar titik">● Titik</button>
+                            <button type="button" onclick="startDrawing('rectangle')" title="Gambar kotak">▭ Kotak</button>
+                        </div>
+                    </div>
+                    <div class="digitasi-control digitasi-wide">
+                        <label>Kelola Objek</label>
+                        <div class="digitasi-actions">
+                            <button type="button" onclick="editDrawnObjects()">✎ Edit Objek</button>
+                            <button type="button" class="digitasi-danger" onclick="clearDrawings()">⌫ Hapus Semua Objek</button>
+                        </div>
+                    </div>
+                    <div class="digitasi-control digitasi-wide">
+                        <label>Jumlah Objek</label>
+                        <div class="digitasi-count"><strong id="digitasiObjectCount">0</strong></div>
+                    </div>
+                    <div class="digitasi-control digitasi-wide">
+                        <label>Output Data</label>
+                        <button type="button" class="digitasi-download-button" onclick="downloadShapefile()">↓ Download SHP (Shapefile)</button>
+                        <small class="digitasi-note">Data akan diunduh dalam file ZIP berisi SHP, SHX, DBF, PRJ, dan komponen pendukung.</small>
+                    </div>
+                </div>
+            </section>
+            <div id="searchToolsContent">
             <section class="redesign-section">
                 <div class="redesign-panel-title">PENCARIAN LOKASI</div>
                 <label class="redesign-label" for="redesignCoordinateInput">Koordinat (latitude, longitude)</label>
@@ -1106,6 +1112,7 @@
                 <p class="redesign-help">Pencarian membaca kolom atribut langsung dari data GeoJSON pada layer yang dipilih.</p>
             </section>
             <div class="redesign-footer">WEBGIS DESA GIRIREJO<br>Kecamatan Tegalrejo • Kabupaten Magelang</div>
+            </div>
         </aside>
 
         <!-- SIDEBAR -->
@@ -2030,7 +2037,9 @@
             const panel = document.getElementById("digitasiDownloadPanel");
             const button = document.getElementById("digitasiPanelToggle");
             const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
+            const searchTools = document.getElementById("searchToolsContent");
             panel.hidden = !shouldOpen;
+            if (searchTools) searchTools.hidden = shouldOpen;
             button.setAttribute("aria-expanded", String(shouldOpen));
         }
 
@@ -3026,10 +3035,13 @@
             button.textContent = legend.classList.contains("open") ? "Tutup Legenda" : "Lihat Legenda";
         }
 
-        document.getElementById("redesignBasemapSelect").addEventListener("change", function() {
-            document.getElementById("basemapSelect").value = this.value;
-            document.getElementById("basemapSelect").dispatchEvent(new Event("change"));
-        });
+        const redesignBasemapSelect = document.getElementById("redesignBasemapSelect");
+        if (redesignBasemapSelect) {
+            redesignBasemapSelect.addEventListener("change", function() {
+                document.getElementById("basemapSelect").value = this.value;
+                document.getElementById("basemapSelect").dispatchEvent(new Event("change"));
+            });
+        }
 
         ["tutupan","persil","znt"].forEach(function(key) {
             const visibleToggle = document.getElementById("view-" + key);
