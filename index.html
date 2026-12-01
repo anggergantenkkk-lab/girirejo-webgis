@@ -2688,7 +2688,44 @@
             if (!group || group.getLayers().length > 0) return;
 
             const data = await getGeoJSONData(layerKey);
-            const geojsonLayer = L.geoJSON(data, {
+
+            // Khusus Tutupan Lahan: pecah setiap komponen MultiPolygon
+            // menjadi fitur Polygon terpisah agar hover hanya mengenai
+            // polygon yang diarahkan kursor, bukan seluruh MultiPolygon.
+            let displayData = data;
+            if (layerKey === "tutupan") {
+                const individualPolygons = [];
+
+                (data.features || []).forEach(function(feature) {
+                    const geometry = feature.geometry;
+                    if (!geometry) return;
+
+                    if (geometry.type === "MultiPolygon") {
+                        geometry.coordinates.forEach(function(polygonCoordinates, polygonIndex) {
+                            individualPolygons.push({
+                                type: "Feature",
+                                id: (feature.id || "tutupan") + "_polygon_" + (polygonIndex + 1),
+                                properties: Object.assign({}, feature.properties || {}, {
+                                    _hover_polygon_index: polygonIndex + 1
+                                }),
+                                geometry: {
+                                    type: "Polygon",
+                                    coordinates: polygonCoordinates
+                                }
+                            });
+                        });
+                    } else {
+                        individualPolygons.push(feature);
+                    }
+                });
+
+                displayData = {
+                    type: "FeatureCollection",
+                    features: individualPolygons
+                };
+            }
+
+            const geojsonLayer = L.geoJSON(displayData, {
                 style: baseStyleFunctions[layerKey],
                 onEachFeature: createPolygonHoverHandler(baseStyleFunctions[layerKey]),
                 pane: "vectorPane"
