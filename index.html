@@ -1609,7 +1609,7 @@
                 <label class="redesign-label" for="customLayerFile">Pilih file KML atau komponen Shapefile</label>
                 <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp,.shx,.dbf,.prj,.cpg" multiple />
                 <button class="redesign-action" type="button" onclick="addCustomLayer()">＋ Tambahkan ke Peta</button>
-                <div class="redesign-help">KML dapat dipilih satu file. Shapefile tidak perlu ZIP: pilih file .shp beserta file pendamping dengan nama dasar yang sama (.dbf untuk atribut, .shx dan .prj disarankan). Pilih semua komponennya sekaligus dengan menekan Ctrl saat memilih file.</div>
+                <div class="redesign-help">KML dapat dipilih satu file. File .shp dapat dipilih sendiri untuk menampilkan geometri. Untuk menampilkan atribut, sertakan file .dbf; sertakan .prj agar sistem koordinat terbaca tepat (terutama jika bukan EPSG:4326).</div>
                 <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
                 <div id="customLayerList"></div>
             </div>
@@ -4055,15 +4055,15 @@
 
             try {
                 if (typeof window.shp !== "function" && files.some(function(file) {
-                    return /\\.(zip|shp)$/i.test(file.name);
+                    return /\.(zip|shp)$/i.test(file.name);
                 })) {
                     throw new Error("Pustaka pembaca Shapefile belum berhasil dimuat. Muat ulang halaman dan coba lagi.");
                 }
 
                 const collections = [];
-                const kmlFiles = files.filter(function(file) { return /\\.kml$/i.test(file.name); });
-                const zipFiles = files.filter(function(file) { return /\\.zip$/i.test(file.name); });
-                const shpFiles = files.filter(function(file) { return /\\.shp$/i.test(file.name); });
+                const kmlFiles = files.filter(function(file) { return /\.kml$/i.test(file.name); });
+                const zipFiles = files.filter(function(file) { return /\.zip$/i.test(file.name); });
+                const shpFiles = files.filter(function(file) { return /\.shp$/i.test(file.name); });
 
                 if (kmlFiles.length && (zipFiles.length || shpFiles.length)) {
                     throw new Error("Tambahkan KML atau Shapefile dalam satu proses secara terpisah.");
@@ -4075,13 +4075,13 @@
                     }
                     const xml = new DOMParser().parseFromString(await file.text(), "text/xml");
                     if (xml.querySelector("parsererror")) throw new Error("Struktur file KML tidak valid.");
-                    collections.push({name:file.name.replace(/\\.[^.]+$/, ""), data:window.toGeoJSON.kml(xml)});
+                    collections.push({name:file.name.replace(/\.[^.]+$/, ""), data:window.toGeoJSON.kml(xml)});
                 }
 
                 for (const file of zipFiles) {
                     const parsed = await window.shp(await file.arrayBuffer());
                     if (parsed && parsed.type === "FeatureCollection") {
-                        collections.push({name:file.name.replace(/\\.[^.]+$/, ""), data:parsed});
+                        collections.push({name:file.name.replace(/\.[^.]+$/, ""), data:parsed});
                     } else if (parsed && typeof parsed === "object") {
                         Object.keys(parsed).forEach(function(name) {
                             if (parsed[name] && parsed[name].type === "FeatureCollection") {
@@ -4094,9 +4094,9 @@
                 // Shapefile dapat dipilih langsung tanpa ZIP. Pilih .shp dan file
                 // pendamping bernama dasar sama; .dbf berisi atribut, .prj proyeksi.
                 for (const shpFile of shpFiles) {
-                    const baseName = shpFile.name.replace(/\\.shp$/i, "");
+                    const baseName = shpFile.name.replace(/\.shp$/i, "");
                     const companions = files.filter(function(candidate) {
-                        return candidate.name.replace(/\\.(shp|shx|dbf|prj|cpg)$/i, "").toLowerCase() === baseName.toLowerCase();
+                        return candidate.name.replace(/\.(shp|shx|dbf|prj|cpg)$/i, "").toLowerCase() === baseName.toLowerCase();
                     });
                     const findCompanion = function(ext) {
                         return companions.find(function(candidate) {
@@ -4106,19 +4106,30 @@
                     const dbfFile = findCompanion("dbf");
                     const prjFile = findCompanion("prj");
                     const cpgFile = findCompanion("cpg");
-                    if (!dbfFile) {
-                        throw new Error("File " + shpFile.name + " belum disertai .dbf. Pilih file .dbf dengan nama dasar yang sama agar atribut ikut terbaca.");
-                    }
 
+                    // File .shp dapat dibaca sendiri untuk menampilkan geometri.
+                    // Jika .dbf tersedia, atribut ikut dimuat; jika tidak, gunakan
+                    // properti kosong agar pemilihan satu .shp tidak gagal.
                     const prjText = prjFile ? await prjFile.text() : undefined;
                     const cpgText = cpgFile ? (await cpgFile.text()).trim() : undefined;
                     const geometries = window.shp.parseShp(await shpFile.arrayBuffer(), prjText);
-                    const attributes = window.shp.parseDbf(await dbfFile.arrayBuffer(), cpgText);
-                    const geojson = window.shp.combine([geometries, attributes]);
+                    let geojson;
+
+                    if (dbfFile) {
+                        const attributes = window.shp.parseDbf(await dbfFile.arrayBuffer(), cpgText);
+                        geojson = window.shp.combine([geometries, attributes]);
+                    } else {
+                        const emptyAttributes = Array.from(
+                            {length: Array.isArray(geometries) ? geometries.length : 0},
+                            function() { return {}; }
+                        );
+                        geojson = window.shp.combine([geometries, emptyAttributes]);
+                    }
+
                     if (!geojson || geojson.type !== "FeatureCollection") {
                         throw new Error("Shapefile " + shpFile.name + " tidak dapat dikonversi menjadi GeoJSON.");
                     }
-                    collections.push({name:baseName, data:geojson});
+                    collections.push({name:baseName, data:geojson, hasAttributes:!!dbfFile});
                 }
 
                 if (!collections.length) {
@@ -4174,7 +4185,14 @@
                 renderCustomLayerList();
                 const bounds = L.featureGroup(addedLayers.map(function(item) { return item.layer; })).getBounds();
                 if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), {maxZoom:18});
-                status.textContent = "Berhasil menambahkan " + addedLayers.length + " layer. Layer tampil di atas layer bawaan.";
+                const shpWithoutDbf = shpFiles.some(function(file) {
+                    const base = file.name.replace(/\.shp$/i, "").toLowerCase();
+                    return !files.some(function(candidate) {
+                        return candidate.name.toLowerCase() === base + ".dbf";
+                    });
+                });
+                status.textContent = "Berhasil menambahkan " + addedLayers.length + " layer. Layer tampil di atas Tutupan Lahan." +
+                    (shpWithoutDbf ? " Catatan: file .dbf tidak dipilih, sehingga atribut tidak tersedia. Jika posisi peta meleset, sertakan .prj atau pastikan koordinat SHP adalah EPSG:4326." : "");
                 input.value = "";
             } catch (error) {
                 console.error("Gagal menambahkan layer:", error);
