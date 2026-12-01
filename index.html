@@ -978,6 +978,17 @@
         .symbol-settings-button:hover { background:#dcebd7; border-color:#668d62; }
         .gear-icon { display:block; width:19px; height:19px; }
         .symbol-settings-button:hover { background:#e5efe2; }
+        .custom-layer-actions {
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            gap:5px; flex:0 0 38px; margin-left:auto;
+        }
+        .custom-layer-actions .zoom-layer-button { width:36px; min-height:29px; padding:5px 3px; }
+        .custom-layer-actions .custom-layer-delete {
+            width:32px; height:29px; padding:0; display:flex; align-items:center; justify-content:center;
+            border:1px solid #e2b9b9; border-radius:7px; background:#fff3f3; color:#b42318;
+            font-size:20px; line-height:1; cursor:pointer;
+        }
+        .custom-layer-actions .custom-layer-delete:hover { background:#ffe2e2; }
         #symbolSettingsOverlay {
             display:none; position:fixed; inset:0; z-index:12000; background:rgba(15,25,18,.58);
             align-items:center; justify-content:center; padding:16px;
@@ -1638,7 +1649,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="batas">
                     <label for="batas">Batas Administrasi Desa</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('batas')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('batas')">Zoom</button>
                 </div>
@@ -1648,7 +1658,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="tutupan" checked>
                     <label for="tutupan">Tutupan Lahan</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('tutupan')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('tutupan')">Zoom</button>
                 </div>
@@ -1656,7 +1665,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="znt">
                     <label for="znt">Zona Nilai Tanah (ZNT)</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('znt')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
@@ -1664,7 +1672,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="kesehatan">
                     <label for="kesehatan">Fasilitas Kesehatan</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('kesehatan')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
                 </div>
@@ -1672,7 +1679,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="pendidikan">
                     <label for="pendidikan">Fasilitas Pendidikan</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('pendidikan')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
                 </div>
@@ -1680,7 +1686,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="pemerintahan">
                     <label for="pemerintahan">Pemerintahan</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('pemerintahan')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
                 </div>
@@ -1688,7 +1693,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="pertahanan">
                     <label for="pertahanan">Pertahanan dan Keamanan</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('pertahanan')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
                 </div>
@@ -1696,7 +1700,6 @@
                 <div class="layer-item">
                     <input type="checkbox" id="persil">
                     <label for="persil">Peta Persil Girirejo</label>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('persil')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
@@ -1834,7 +1837,6 @@
                     <input type="checkbox" id="view-tutupan" checked>
                     <label for="view-tutupan">Tutupan Lahan</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-tutupan',this)">Lihat Legenda</button>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('tutupan')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('tutupan')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-tutupan">Transparansi</label>
@@ -1864,7 +1866,6 @@
                     <input type="checkbox" id="view-persil">
                     <label for="view-persil">Persil</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-persil',this)">Lihat Legenda</button>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('persil')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-persil">Transparansi</label>
@@ -1880,7 +1881,6 @@
                     <input type="checkbox" id="view-znt">
                     <label for="view-znt">Zona Nilai Tanah (ZNT)</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-znt',this)">Lihat Legenda</button>
-                    <button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings('znt')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-znt">Transparansi</label>
@@ -4528,10 +4528,11 @@
                         '<input type="checkbox" checked onchange="toggleCustomLayer(\'' + item.id + '\',this.checked)" aria-label="Tampilkan layer">' +
                         '<span style="width:11px;height:11px;border-radius:50%;background:' + item.color + ';flex-shrink:0"></span>' +
                         '<label style="overflow-wrap:anywhere">' + escapeHTML(item.name) + ' <small>(' + item.count + ')</small></label>' +
-                        '<button type="button" class="symbol-settings-button" title="Atur simbologi" onclick="openSymbolSettings(\'custom\',\'' + item.id + '\')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-                        '<button type="button" class="symbol-settings-button" title="Atur simbologi" onclick="openSymbolSettings(\'custom\',\'' + item.id + '\')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-                        '<button type="button" class="zoom-layer-button" title="Zoom ke layer" onclick="zoomToCustomLayer(\'' + item.id + '\')">Zoom</button>' +
+                        '<div class="custom-layer-actions">' +
                         '<button type="button" class="custom-layer-delete" title="Hapus layer" aria-label="Hapus layer ' + escapeHTML(item.name) + '" onclick="removeCustomLayer(\'' + item.id + '\')">×</button>' +
+                        '<button type="button" class="zoom-layer-button" title="Zoom ke layer" onclick="zoomToCustomLayer(\\'' + item.id + '\\')">Zoom</button>' +
+                        '<button type="button" class="symbol-settings-button" title="Atur simbologi" aria-label="Atur simbologi" onclick="openSymbolSettings(\\'custom\\',\\'' + item.id + '\\')"><svg class="gear-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm8.1 4.9 1.5 1.2-1.5 2.6-1.8-.7a8.1 8.1 0 0 1-1.7 1l-.3 1.9h-3l-.3-1.9a8.1 8.1 0 0 1-1.7-1l-1.8.7-1.5-2.6 1.5-1.2a7.5 7.5 0 0 1 0-2l-1.5-1.2 1.5-2.6 1.8.7a8.1 8.1 0 0 1 1.7-1l.3-1.9h3l.3 1.9a8.1 8.1 0 0 1 1.7 1l1.8-.7 1.5 2.6-1.5 1.2a7.5 7.5 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+                        '</div>' +
                         '</div></div>';
                 }).join("");
         }
