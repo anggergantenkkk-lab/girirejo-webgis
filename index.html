@@ -214,6 +214,53 @@
             color: #333;
         }
 
+        /* Kelompok layer Toponim */
+        .toponym-group {
+            margin: 14px 0 15px;
+            padding: 11px 11px 7px;
+            border: 1px solid #d6e3d3;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #f4f8f1 0%, #ffffff 100%);
+        }
+        .toponym-group-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 2px 9px;
+            border-bottom: 1px solid #dce8dc;
+            color: #285438;
+            font-size: 13px;
+        }
+        .toponym-count {
+            margin-left: auto;
+            padding: 3px 7px;
+            border-radius: 20px;
+            background: #e3eee0;
+            color: #55704f;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .toponym-layer-list {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1px;
+            padding-top: 4px;
+        }
+        .toponym-layer-list .layer-item {
+            margin: 7px 0;
+            padding: 3px 1px;
+        }
+        .toponym-layer-list .layer-item label {
+            flex: 1;
+            min-width: 0;
+        }
+        .toponym-layer-list .layer-item input {
+            flex: 0 0 16px;
+        }
+        .toponym-layer-list .zoom-layer-button {
+            padding: 5px 7px;
+        }
+
         .custom-layer-delete {
             flex: 0 0 27px;
             width: 27px;
@@ -2686,32 +2733,34 @@
                     <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
 
-                <div class="layer-item">
-                    <input type="checkbox" id="kesehatan">
-                    <label for="kesehatan">Fasilitas Kesehatan</label>
-                    
-                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
-                </div>
-
-                <div class="layer-item">
-                    <input type="checkbox" id="pendidikan">
-                    <label for="pendidikan">Fasilitas Pendidikan</label>
-                    
-                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
-                </div>
-
-                <div class="layer-item">
-                    <input type="checkbox" id="pemerintahan">
-                    <label for="pemerintahan">Pemerintahan</label>
-                    
-                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
-                </div>
-
-                <div class="layer-item">
-                    <input type="checkbox" id="pertahanan">
-                    <label for="pertahanan">Pertahanan dan Keamanan</label>
-                    
-                    <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
+                <div class="toponym-group">
+                    <div class="toponym-group-title">
+                        <span>📍</span>
+                        <strong>Toponim</strong>
+                        <span class="toponym-count">4 jenis</span>
+                    </div>
+                    <div class="toponym-layer-list">
+                        <div class="layer-item">
+                            <input type="checkbox" id="kesehatan">
+                            <label for="kesehatan">Kesehatan</label>
+                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('kesehatan')">Zoom</button>
+                        </div>
+                        <div class="layer-item">
+                            <input type="checkbox" id="pendidikan">
+                            <label for="pendidikan">Pendidikan</label>
+                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pendidikan')">Zoom</button>
+                        </div>
+                        <div class="layer-item">
+                            <input type="checkbox" id="pemerintahan">
+                            <label for="pemerintahan">Pemerintahan</label>
+                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pemerintahan')">Zoom</button>
+                        </div>
+                        <div class="layer-item">
+                            <input type="checkbox" id="pertahanan">
+                            <label for="pertahanan">Pertahanan dan Keamanan</label>
+                            <button type="button" class="zoom-layer-button" onclick="zoomToBaseLayer('pertahanan')">Zoom</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="layer-item">
