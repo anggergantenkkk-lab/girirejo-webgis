@@ -2021,6 +2021,39 @@
             .main-toolbar { background:#d9c9a7 !important; }
         }
 
+
+    /* ===== MODUL PENGAJUAN DATA & LOGIN GOOGLE ===== */
+    .submission-actions{position:fixed;z-index:1300;top:112px;right:18px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 36px)}
+    .submission-actions button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px #0002}
+    #openProposalBtn{background:#d5ad55;color:#173b29}
+    #openAccountBtn{background:#214b34;color:#fff;border:1px solid #d5ad55}
+    .proposal-modal{position:fixed;inset:0;z-index:10050;background:rgba(10,25,17,.68);display:none;align-items:center;justify-content:center;padding:18px}
+    .proposal-modal.show{display:flex}
+    .proposal-card{background:#fff;color:#203629;width:min(760px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 18px 60px #0005}
+    .proposal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .proposal-head h2{font-size:20px;color:#214b34}
+    .proposal-close{border:0;background:#edf1ec;border-radius:8px;width:34px;height:34px;font-size:22px;cursor:pointer}
+    .proposal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .proposal-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+    .proposal-field.full{grid-column:1/-1}
+    .proposal-field label{font-size:13px;font-weight:700;color:#365542}
+    .proposal-field input,.proposal-field select,.proposal-field textarea{width:100%;padding:10px 11px;border:1px solid #cbd5cc;border-radius:8px;font:inherit;background:#fff;color:#203629}
+    .proposal-field textarea{min-height:86px;resize:vertical}
+    .proposal-primary,.proposal-secondary,.proposal-status-btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .proposal-primary{background:#285438;color:#fff}
+    .proposal-secondary{background:#e8eee8;color:#244631}
+    .proposal-note{font-size:12px;color:#66756a;line-height:1.5;margin:8px 0 14px}
+    .proposal-message{font-size:13px;margin:10px 0;color:#285438;white-space:pre-wrap}
+    .proposal-list{display:grid;gap:10px;margin-top:14px}
+    .proposal-item{border:1px solid #dce4dc;border-radius:10px;padding:12px;background:#f8faf7}
+    .proposal-item h3{font-size:15px;margin-bottom:5px;color:#214b34}
+    .proposal-item p{font-size:13px;margin:4px 0;overflow-wrap:anywhere}
+    .proposal-item select,.proposal-item textarea{padding:7px;border:1px solid #cbd5cc;border-radius:7px;margin:5px 5px 5px 0}
+    .proposal-item textarea{width:100%;min-height:55px}
+    .proposal-actions-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+    .proposal-status{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf1e9;font-size:11px;font-weight:700}
+    @media(max-width:650px){.submission-actions{top:104px;right:8px}.submission-actions button{padding:8px 10px;font-size:12px}.proposal-grid{grid-template-columns:1fr}.proposal-field.full{grid-column:auto}.proposal-card{padding:16px}}
+
 </style>
 </head>
 
@@ -2741,6 +2774,55 @@
             </div>
 
         </div>
+    </div>
+
+
+    <!-- AKSES PENGAJUAN DATA -->
+    <div class="submission-actions">
+        <button id="openProposalBtn" type="button">＋ Ajukan Data</button>
+        <button id="openAccountBtn" type="button">Login Google</button>
+    </div>
+
+    <div class="proposal-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <div class="proposal-card" style="max-width:460px">
+        <div class="proposal-head"><h2 id="accountTitle">Akun WEBGIS Girirejo</h2><button class="proposal-close" data-close="accountModal" aria-label="Tutup">×</button></div>
+        <p id="accountInfo" class="proposal-note">Login menggunakan akun Google untuk mengirim pengajuan data.</p>
+        <div id="accountControls"><button class="proposal-primary" id="googleLoginBtn" type="button">Masuk dengan Google</button></div>
+        <p id="accountMessage" class="proposal-message" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="proposal-modal" id="proposalModal" role="dialog" aria-modal="true" aria-labelledby="proposalTitle">
+      <div class="proposal-card">
+        <div class="proposal-head"><h2 id="proposalTitle">Formulir Pengajuan Data</h2><button class="proposal-close" data-close="proposalModal" aria-label="Tutup">×</button></div>
+        <p class="proposal-note">Pengajuan tidak langsung ditampilkan pada peta. Admin akan memeriksa lokasi, kategori, sumber, dan keterangannya terlebih dahulu.</p>
+        <form id="proposalForm">
+          <div class="proposal-grid">
+            <div class="proposal-field"><label for="proposalName">Nama objek / data *</label><input id="proposalName" maxlength="120" required></div>
+            <div class="proposal-field"><label for="proposalType">Jenis data *</label><select id="proposalType" required><option value="">Pilih jenis data</option><option>Administrasi</option><option>Tutupan lahan</option><option>Persil</option><option>ZNT</option><option>Fasilitas umum</option><option>Lainnya</option></select></div>
+            <div class="proposal-field"><label for="proposalCategory">Kategori *</label><input id="proposalCategory" maxlength="100" required placeholder="Contoh: fasilitas kesehatan"></div>
+            <div class="proposal-field"><label for="proposalSource">Sumber data *</label><input id="proposalSource" maxlength="160" required placeholder="Contoh: survei lapangan"></div>
+            <div class="proposal-field"><label for="proposalLat">Latitude *</label><input id="proposalLat" type="number" step="any" min="-90" max="90" required></div>
+            <div class="proposal-field"><label for="proposalLng">Longitude *</label><input id="proposalLng" type="number" step="any" min="-180" max="180" required></div>
+            <div class="proposal-field full"><button class="proposal-secondary" id="useLocationBtn" type="button">◎ Gunakan lokasi saya</button></div>
+            <div class="proposal-field full"><label for="proposalAddress">Alamat / keterangan lokasi *</label><input id="proposalAddress" maxlength="220" required></div>
+            <div class="proposal-field full"><label for="proposalDescription">Deskripsi / alasan pengajuan *</label><textarea id="proposalDescription" maxlength="1500" required></textarea></div>
+          </div>
+          <p class="proposal-note">Dengan mengirim formulir, kamu menyatakan informasi yang diberikan benar dan dapat diperiksa oleh admin WEBGIS.</p>
+          <button class="proposal-primary" id="submitProposalBtn" type="submit">Kirim Pengajuan</button>
+          <p id="proposalMessage" class="proposal-message" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="proposal-modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="proposal-card">
+        <div class="proposal-head"><h2 id="adminTitle">Validasi Pengajuan Data</h2><button class="proposal-close" data-close="adminModal" aria-label="Tutup">×</button></div>
+        <p class="proposal-note">Panel khusus admin. Perubahan status disimpan di Firestore. Data yang disetujui belum otomatis masuk ke layer peta; integrasi publikasi layer akan dibuat pada tahap berikutnya.</p>
+        <button class="proposal-secondary" id="refreshAdminBtn" type="button">Muat ulang pengajuan</button>
+        <div id="adminProposalList" class="proposal-list"></div>
+        <p id="adminMessage" class="proposal-message" aria-live="polite"></p>
+      </div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -5261,6 +5343,172 @@
             17
         );
 
+    </script>
+
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+      import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+      import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDIGVRpN3L21WmNcKClKmW5sX-vBDFrSO4",
+        authDomain: "webgis-girirejo.firebaseapp.com",
+        projectId: "webgis-girirejo",
+        storageBucket: "webgis-girirejo.firebasestorage.app",
+        messagingSenderId: "791153617980",
+        appId: "1:791153617980:web:b5ac1de85f711e7cad2739",
+        measurementId: "G-ZDEKBWFJRS"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      const ADMIN_EMAIL = "angger.gantenkkk@gmail.com";
+      let activeUser = null;
+
+      const el = id => document.getElementById(id);
+      const showModal = id => el(id).classList.add("show");
+      const hideModal = id => el(id).classList.remove("show");
+      const say = (id, message) => { if (el(id)) el(id).textContent = message; };
+      const isAdmin = user => !!user && (user.email || "").toLowerCase() === ADMIN_EMAIL;
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      }
+      function statusText(status) {
+        return ({menunggu:"Menunggu Validasi",disetujui:"Disetujui",perlu_revisi:"Perlu Revisi",ditolak:"Ditolak"})[status] || status || "Tidak diketahui";
+      }
+      function refreshAccount() {
+        if (!activeUser) {
+          el("accountInfo").textContent = "Kamu belum login. Masuk menggunakan akun Google untuk mengirim pengajuan data.";
+          el("accountControls").innerHTML = '<button class="proposal-primary" id="googleLoginBtn" type="button">Masuk dengan Google</button>';
+          el("googleLoginBtn").addEventListener("click", loginGoogle);
+          el("openAccountBtn").textContent = "Login Google";
+          return;
+        }
+        el("accountInfo").textContent = "Login sebagai " + (activeUser.displayName || activeUser.email) + " (" + activeUser.email + ")";
+        el("accountControls").innerHTML = '<button class="proposal-secondary" id="logoutGoogleBtn" type="button">Keluar</button>' + (isAdmin(activeUser) ? ' <button class="proposal-primary" id="openAdminBtn" type="button">Buka Panel Admin</button>' : "");
+        el("logoutGoogleBtn").addEventListener("click", async () => { try { await signOut(auth); say("accountMessage","Kamu sudah keluar."); } catch(e) { say("accountMessage",e.message); } });
+        if (isAdmin(activeUser)) el("openAdminBtn").addEventListener("click", async () => { hideModal("accountModal"); showModal("adminModal"); await loadAdminProposals(); });
+        el("openAccountBtn").textContent = "Akun: " + (activeUser.displayName || "Login");
+      }
+
+      async function loginGoogle() {
+        say("accountMessage","Membuka login Google...");
+        try { await signInWithPopup(auth, provider); say("accountMessage","Login berhasil."); }
+        catch (error) { console.error(error); say("accountMessage","Login gagal: " + (error.code || error.message)); }
+      }
+
+      onAuthStateChanged(auth, user => {
+        activeUser = user;
+        refreshAccount();
+      });
+
+      el("openAccountBtn").addEventListener("click", () => showModal("accountModal"));
+      el("openProposalBtn").addEventListener("click", () => {
+        if (!activeUser) { showModal("accountModal"); say("accountMessage","Silakan login dengan Google terlebih dahulu untuk mengajukan data."); return; }
+        showModal("proposalModal");
+      });
+      document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => hideModal(btn.dataset.close)));
+      document.querySelectorAll(".proposal-modal").forEach(modal => modal.addEventListener("click", event => { if (event.target === modal) modal.classList.remove("show"); }));
+      el("googleLoginBtn")?.addEventListener("click", loginGoogle);
+
+      el("useLocationBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) { say("proposalMessage","Browser tidak mendukung pengambilan lokasi."); return; }
+        say("proposalMessage","Meminta izin lokasi...");
+        navigator.geolocation.getCurrentPosition(position => {
+          el("proposalLat").value = position.coords.latitude.toFixed(7);
+          el("proposalLng").value = position.coords.longitude.toFixed(7);
+          say("proposalMessage","Koordinat berhasil diisi dari lokasi perangkat.");
+        }, error => say("proposalMessage","Lokasi tidak berhasil diambil: " + error.message), {enableHighAccuracy:true,timeout:15000});
+      });
+
+      el("proposalForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!activeUser) { say("proposalMessage","Silakan login terlebih dahulu."); return; }
+        if (!activeUser.emailVerified) { say("proposalMessage","Email Google belum terverifikasi. Verifikasi email terlebih dahulu."); return; }
+        const lat = Number(el("proposalLat").value), lng = Number(el("proposalLng").value);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          say("proposalMessage","Koordinat latitude atau longitude tidak valid."); return;
+        }
+        const button = el("submitProposalBtn");
+        button.disabled = true; button.textContent = "Mengirim...";
+        const payload = {
+          uid: activeUser.uid,
+          email: activeUser.email,
+          namaPengaju: activeUser.displayName || "",
+          namaObjek: el("proposalName").value.trim(),
+          jenisData: el("proposalType").value,
+          kategori: el("proposalCategory").value.trim(),
+          sumberData: el("proposalSource").value.trim(),
+          latitude: lat,
+          longitude: lng,
+          alamat: el("proposalAddress").value.trim(),
+          deskripsi: el("proposalDescription").value.trim(),
+          status: "menunggu",
+          catatanAdmin: "",
+          createdAt: serverTimestamp()
+        };
+        try {
+          await addDoc(collection(db,"pengajuan_data"), payload);
+          el("proposalForm").reset();
+          say("proposalMessage","Pengajuan berhasil dikirim dan berstatus Menunggu Validasi. Data belum tampil di peta.");
+        } catch(error) {
+          console.error(error);
+          say("proposalMessage","Pengajuan gagal disimpan: " + (error.code || error.message) + ". Periksa Security Rules Firestore.");
+        } finally { button.disabled = false; button.textContent = "Kirim Pengajuan"; }
+      });
+
+      async function loadAdminProposals() {
+        if (!isAdmin(activeUser)) { say("adminMessage","Akses hanya untuk admin."); return; }
+        say("adminMessage","Memuat data pengajuan...");
+        const list = el("adminProposalList");
+        list.innerHTML = "";
+        try {
+          const q = query(collection(db,"pengajuan_data"), orderBy("createdAt","desc"));
+          const snapshot = await getDocs(q);
+          if (snapshot.empty) { list.textContent = "Belum ada pengajuan data."; say("adminMessage",""); return; }
+          snapshot.forEach(item => {
+            const d = item.data();
+            const card = document.createElement("article");
+            card.className = "proposal-item";
+            card.innerHTML = `
+              <h3>${escapeHtml(d.namaObjek)} <span class="proposal-status">${escapeHtml(statusText(d.status))}</span></h3>
+              <p><b>Pengaju:</b> ${escapeHtml(d.namaPengaju)} — ${escapeHtml(d.email)}</p>
+              <p><b>Jenis/kategori:</b> ${escapeHtml(d.jenisData)} / ${escapeHtml(d.kategori)}</p>
+              <p><b>Sumber:</b> ${escapeHtml(d.sumberData)}</p>
+              <p><b>Koordinat:</b> ${escapeHtml(d.latitude)}, ${escapeHtml(d.longitude)}</p>
+              <p><b>Alamat:</b> ${escapeHtml(d.alamat)}</p>
+              <p><b>Deskripsi:</b> ${escapeHtml(d.deskripsi)}</p>
+              <label>Ubah status:
+                <select class="admin-status"><option value="menunggu">Menunggu Validasi</option><option value="disetujui">Disetujui</option><option value="perlu_revisi">Perlu Revisi</option><option value="ditolak">Ditolak</option></select>
+              </label>
+              <textarea class="admin-note" placeholder="Catatan admin (opsional)"></textarea>
+              <div class="proposal-actions-row"><button class="proposal-primary save-admin-status" type="button">Simpan Keputusan</button></div>`;
+            card.querySelector(".admin-status").value = d.status || "menunggu";
+            card.querySelector(".admin-note").value = d.catatanAdmin || "";
+            card.querySelector(".save-admin-status").addEventListener("click", async () => {
+              if (!isAdmin(activeUser)) return;
+              const status = card.querySelector(".admin-status").value;
+              const note = card.querySelector(".admin-note").value.trim();
+              try {
+                await updateDoc(doc(db,"pengajuan_data",item.id), {status,catatanAdmin:note,updatedAt:serverTimestamp(),validatedBy:activeUser.email});
+                say("adminMessage","Keputusan berhasil disimpan untuk: " + (d.namaObjek || item.id));
+                await loadAdminProposals();
+              } catch(error) { console.error(error); say("adminMessage","Gagal menyimpan keputusan: " + (error.code || error.message)); }
+            });
+            list.appendChild(card);
+          });
+          say("adminMessage","Jumlah pengajuan: " + snapshot.size);
+        } catch(error) {
+          console.error(error);
+          say("adminMessage","Gagal memuat pengajuan: " + (error.code || error.message) + ". Pastikan Rules dan indeks Firestore sudah sesuai.");
+        }
+      }
+      el("refreshAdminBtn").addEventListener("click", loadAdminProposals);
     </script>
 
 </body>
