@@ -202,6 +202,28 @@
             color: #333;
         }
 
+        .custom-layer-delete {
+            flex: 0 0 27px;
+            width: 27px;
+            height: 27px;
+            border: 1px solid #e3b9b5;
+            border-radius: 5px;
+            background: #fff4f2;
+            color: #b42318;
+            font-size: 20px;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .custom-layer-delete:hover {
+            background: #b42318;
+            color: #fff;
+            border-color: #b42318;
+        }
+
         .layer-item input {
             accent-color: #315b38;
             width: 15px;
@@ -1564,6 +1586,16 @@
             </div>
 
             <div id="layerPanel" class="tool-panel active">
+            <div class="redesign-section" id="customLayerSection">
+                <div class="redesign-panel-title">TAMBAH LAYER</div>
+                <label class="redesign-label" for="customLayerFile">Pilih file KML atau SHP (ZIP)</label>
+                <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp" />
+                <button class="redesign-action" type="button" onclick="addCustomLayer()">＋ Tambahkan ke Peta</button>
+                <div class="redesign-help">KML dapat dipilih langsung. Shapefile harus dikemas dalam ZIP yang memuat .shp, .shx, dan .dbf; sertakan .prj untuk informasi proyeksi. File SHP tunggal belum didukung.</div>
+                <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
+                <div id="customLayerList"></div>
+            </div>
+
             <div class="panel">
                 <div class="panel-title">Peta Dasar</div>
 
@@ -1792,15 +1824,6 @@
                 </div>
             </div>
 
-            <div class="redesign-section" id="customLayerSection">
-                <div class="redesign-panel-title">TAMBAH LAYER</div>
-                <label class="redesign-label" for="customLayerFile">Pilih file KML atau SHP (ZIP)</label>
-                <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp" />
-                <button class="redesign-action" type="button" onclick="addCustomLayer()">＋ Tambahkan ke Peta</button>
-                <div class="redesign-help">KML dapat dipilih langsung. Shapefile harus dikemas dalam ZIP yang memuat .shp, .shx, dan .dbf; sertakan .prj untuk informasi proyeksi. File SHP tunggal belum didukung.</div>
-                <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
-                <div id="customLayerList"></div>
-            </div>
             <div class="redesign-help">Centang layer untuk menampilkan atau menyembunyikan data pada peta. Atur transparansi sesuai kebutuhan visualisasi.</div>
         </aside>
 
@@ -4066,12 +4089,19 @@
                     const featureCount = Array.isArray(item.data.features) ? item.data.features.length : 0;
                     if (!featureCount) return;
                     const color = customLayerColors[customMapLayers.length % customLayerColors.length];
+                    // Pane khusus memastikan layer impor berada di atas layer bawaan.
+                    if (!map.getPane("customUserLayers")) {
+                        map.createPane("customUserLayers");
+                        map.getPane("customUserLayers").style.zIndex = 650;
+                    }
                     const leafletLayer = L.geoJSON(item.data, {
+                        pane: "customUserLayers",
                         style: function() {
                             return {color: color, weight: 2, opacity: 0.95, fillColor: color, fillOpacity: 0.28};
                         },
                         pointToLayer: function(feature, latlng) {
                             return L.circleMarker(latlng, {
+                                pane: "customUserLayers",
                                 radius: 6, color: color, weight: 2, fillColor: color, fillOpacity: 0.9
                             });
                         },
@@ -4122,7 +4152,7 @@
                         '<input type="checkbox" checked onchange="toggleCustomLayer(\'' + item.id + '\',this.checked)" aria-label="Tampilkan layer">' +
                         '<span style="width:11px;height:11px;border-radius:50%;background:' + item.color + ';flex-shrink:0"></span>' +
                         '<label style="overflow-wrap:anywhere">' + escapeHTML(item.name) + ' <small>(' + item.count + ')</small></label>' +
-                        '<button type="button" class="legend-toggle" onclick="removeCustomLayer(\'' + item.id + '\')">Hapus</button>' +
+                        '<button type="button" class="custom-layer-delete" title="Hapus layer" aria-label="Hapus layer ' + escapeHTML(item.name) + '" onclick="removeCustomLayer(\'' + item.id + '\')">×</button>' +
                         '</div></div>';
                 }).join("");
         }
