@@ -561,14 +561,15 @@
             overflow-wrap: anywhere;
         }
         .digitasi-object-action {
-            flex: 0 0 29px;
-            width: 29px;
+            flex: 0 0 auto;
+            min-width: 52px;
             height: 29px;
+            padding: 0 9px;
             border: 1px solid #cbd9c8;
             border-radius: 6px;
             background: #fff;
             color: #285438;
-            font-size: 15px;
+            font-size: 11px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -4093,6 +4094,7 @@
 
         function clearDrawings() {
             if (rectangleClickHandler || rectangleMoveHandler) stopRectangleDrawing();
+            restoreHighlightedDigitasiLayer();
             drawnItems.clearLayers();
             activeMeasurementLayer = null;
             updateDigitasiObjectCount();
@@ -4180,14 +4182,56 @@
             return 'Polygon';
         }
 
+        let highlightedDigitasiLayer = null;
+
+        function restoreHighlightedDigitasiLayer() {
+            if (!highlightedDigitasiLayer) return;
+            if (drawnItems.hasLayer(highlightedDigitasiLayer) &&
+                highlightedDigitasiLayer._digitasiOriginalStyle &&
+                typeof highlightedDigitasiLayer.setStyle === 'function') {
+                highlightedDigitasiLayer.setStyle(highlightedDigitasiLayer._digitasiOriginalStyle);
+            }
+            highlightedDigitasiLayer = null;
+        }
+
         function zoomToDigitasiObject(layer) {
             if (!layer || !drawnItems.hasLayer(layer)) return;
+
+            // Kembalikan warna objek sebelumnya sebelum menyorot objek yang dipilih.
+            if (highlightedDigitasiLayer !== layer) restoreHighlightedDigitasiLayer();
+
             if (layer instanceof L.Marker) {
                 map.setView(layer.getLatLng(), Math.max(map.getZoom(), 18), { animate: true });
             } else if (typeof layer.getBounds === 'function') {
                 const bounds = layer.getBounds();
                 if (bounds && bounds.isValid()) map.fitBounds(bounds.pad(0.18), { maxZoom: 19, animate: true });
             }
+
+            // Polygon dan Rectangle yang dipilih diberi warna sorotan.
+            if (layer instanceof L.Polygon) {
+                if (!layer._digitasiOriginalStyle) {
+                    const options = layer.options || {};
+                    layer._digitasiOriginalStyle = {
+                        color: options.color,
+                        weight: options.weight,
+                        opacity: options.opacity,
+                        fillColor: options.fillColor,
+                        fillOpacity: options.fillOpacity,
+                        dashArray: options.dashArray,
+                        lineCap: options.lineCap,
+                        lineJoin: options.lineJoin
+                    };
+                }
+                layer.setStyle({
+                    color: '#FF6D00',
+                    weight: 4,
+                    fillColor: '#FFD54F',
+                    fillOpacity: 0.62
+                });
+                highlightedDigitasiLayer = layer;
+                if (typeof layer.bringToFront === 'function') layer.bringToFront();
+            }
+
             if (typeof layer.openPopup === 'function') layer.openPopup();
             if (typeof showMeasurement === 'function') showMeasurement(layer);
         }
@@ -4218,7 +4262,7 @@
                 zoomButton.className = 'digitasi-object-action';
                 zoomButton.title = 'Zoom ke ' + name.textContent;
                 zoomButton.setAttribute('aria-label', zoomButton.title);
-                zoomButton.textContent = '⌖';
+                zoomButton.textContent = 'Zoom';
                 zoomButton.addEventListener('click', function() { zoomToDigitasiObject(layer); });
 
                 const deleteButton = document.createElement('button');
@@ -4229,6 +4273,7 @@
                 deleteButton.textContent = '×';
                 deleteButton.addEventListener('click', function() {
                     if (!drawnItems.hasLayer(layer)) return;
+                    if (highlightedDigitasiLayer === layer) restoreHighlightedDigitasiLayer();
                     drawnItems.removeLayer(layer);
                     if (activeMeasurementLayer === layer) activeMeasurementLayer = null;
                     updateDigitasiObjectCount();
