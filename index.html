@@ -1656,6 +1656,137 @@
             .panel { padding: 11px; }
         }
 
+    
+        /* TEMA LEBIH HIDUP: HIJAU, SAGE, DAN WARNA TANAH */
+        :root {
+            --forest-950: #123626;
+            --forest-900: #194832;
+            --forest-800: #236044;
+            --forest-700: #347b56;
+            --sage-100: #e3ede1;
+            --sage-200: #cedfca;
+            --ivory: #e9eee5;
+            --ink: #24382d;
+            --muted: #65796b;
+            --line: #cfdbce;
+            --gold: #e0b45e;
+            --terracotta: #bd6948;
+        }
+
+        body { background: #dfe8dc; }
+        header {
+            background: linear-gradient(105deg, #102f23 0%, #1b5037 58%, #286b49 100%);
+            border-bottom: 3px solid #c99b50;
+        }
+        #sidebar {
+            background: linear-gradient(180deg, #dce8d9 0%, #e8eee3 48%, #d6e2d3 100%);
+            border-right: 1px solid #c4d3c2;
+            box-shadow: 5px 0 22px rgba(20,55,35,.12);
+        }
+        .sidebar-tabs {
+            background: #dce8d9;
+            border-bottom-color: #c4d5c2;
+        }
+        .sidebar-tab {
+            background: #cbdcc9;
+            color: #355642;
+            border: 1px solid #bfd2bd;
+        }
+        .sidebar-tab.active {
+            background: linear-gradient(135deg, #1d5639, #347b56);
+            color: #fff;
+            border-color: #1d5639;
+        }
+        .panel {
+            background: linear-gradient(145deg, #f0f5ed, #e4eee1);
+            border: 1px solid #cbdac8;
+            box-shadow: 0 4px 13px rgba(30,65,42,.075);
+        }
+        .panel:nth-of-type(odd) {
+            background: linear-gradient(145deg, #edf3e9, #dfeadd);
+        }
+        .panel-title {
+            color: #1c5639;
+            border-bottom: 2px solid #c6d9c3;
+        }
+        .layer-item { color: #304b39; }
+        .layer-item:hover {
+            background: rgba(73,125,82,.09);
+            border-radius: 7px;
+        }
+        .legend-item { color: #405747; }
+        select, input[type="text"], input:not([type]), textarea {
+            background: #f7faf4;
+            border-color: #c5d6c2;
+            color: #263d2e;
+        }
+        .search-button {
+            background: linear-gradient(120deg, #246044, #43865a);
+            box-shadow: 0 5px 13px rgba(30,87,54,.2);
+        }
+        .draw-tool-button {
+            background: #e2ede0;
+            border-color: #bfd3bc;
+            color: #24583b;
+        }
+        .draw-tool-button:hover { background: #d2e4cf; }
+        .measurement-box {
+            background: linear-gradient(120deg, #e1eddf, #d3e4d0);
+            border-left-color: #43865a;
+        }
+        .redesign-layer {
+            background: #e7f0e4;
+            border-color: #c7d9c4;
+        }
+        .sidebar-footer {
+            color: #607666;
+            border-top-color: #c4d4c1;
+        }
+        .profile-container { background: #e8eee4; }
+        .profile-content { background: #e8eee4; }
+        .profile-section {
+            background: linear-gradient(145deg, #f0f5ed, #e4eee1);
+            border-color: #ceddca;
+        }
+        .profile-info-card {
+            background: linear-gradient(135deg, #e0ecdd, #d3e4d0);
+            border-left-color: #43865a;
+        }
+        .profile-intro {
+            background: linear-gradient(115deg, #153d2b, #2d704b 72%, #9a7944);
+        }
+        .population-card.total {
+            background: linear-gradient(135deg, #20583c, #4b8b5b);
+        }
+        .pyramid-age { background: #dce8d9; color: #345440; }
+        .pyramid-total {
+            background: linear-gradient(120deg, #dcebd9, #cbdcc7);
+            color: #1d5639;
+        }
+        .leaflet-control-zoom a {
+            background: #edf4e9 !important;
+        }
+        .leaflet-popup-content-wrapper {
+            background: #f1f6ed;
+        }
+        .leaflet-popup-tip { background: #f1f6ed; }
+        .popup-layer-title { background: #dcebd9; }
+        .welcome-label {
+            background: rgba(20,65,42,.56);
+            border-color: rgba(232,210,157,.7);
+        }
+        #enterButton {
+            background: linear-gradient(135deg, #e2b85f, #c88d43);
+            color: #203b2a;
+        }
+        #enterButton:hover { background: #f6e7c4; }
+
+        @media (max-width: 700px) {
+            #sidebar {
+                background: linear-gradient(180deg, #dce8d9, #e8eee3);
+            }
+        }
+
     </style>
 </head>
 
