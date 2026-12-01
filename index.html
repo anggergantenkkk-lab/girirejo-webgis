@@ -1490,8 +1490,13 @@
                     <option value="persil">Persil</option>
                     <option value="znt">Zona Nilai Tanah (ZNT)</option>
                 </select>
-                <label class="redesign-label" for="attributeValueInput">Jenis Tutupan Lahan / kata kunci</label>
+                <label class="redesign-label" id="attributeSearchFieldLabel" for="attributeValueInput">Jenis Tutupan Lahan / kata kunci</label>
                 <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Sawah, Pekarangan, Kebun Campuran">
+                <select class="redesign-select" id="persilStatusSelect" style="display:none;margin-top:7px;">
+                    <option value="">Semua Status Persil</option>
+                    <option value="Bidang Terdaftar">Terdaftar</option>
+                    <option value="Belum Terdaftar">Tidak Terdaftar</option>
+                </select>
                 <div id="persilAreaFilters" style="display:none;margin-top:12px;padding:11px;background:#f3f7f1;border:1px solid #dce8dc;border-radius:8px;">
                     <div class="redesign-label" style="margin-bottom:8px;">FILTER LUAS PERSIL (m²)</div>
                     <label class="redesign-label" for="areaGreaterThanInput">Luas lebih dari (m²)</label>
@@ -3547,10 +3552,30 @@
 
         const attributeLayerSelect = document.getElementById("attributeLayerSelect");
         const persilAreaFilters = document.getElementById("persilAreaFilters");
+        const attributeValueInput = document.getElementById("attributeValueInput");
+        const persilStatusSelect = document.getElementById("persilStatusSelect");
+        const attributeSearchFieldLabel = document.getElementById("attributeSearchFieldLabel");
 
         function updatePersilAreaFilterVisibility() {
-            if (persilAreaFilters && attributeLayerSelect) {
-                persilAreaFilters.style.display = attributeLayerSelect.value === "persil" ? "block" : "none";
+            const isPersil = attributeLayerSelect && attributeLayerSelect.value === "persil";
+            if (persilAreaFilters) {
+                persilAreaFilters.style.display = isPersil ? "block" : "none";
+            }
+            // Untuk Persil, pencarian kata kunci diganti dropdown status
+            // sesuai nilai atribut STATUS pada tabel Persil.
+            if (attributeValueInput) {
+                attributeValueInput.style.display = isPersil ? "none" : "block";
+                if (isPersil) attributeValueInput.value = "";
+            }
+            if (persilStatusSelect) {
+                persilStatusSelect.style.display = isPersil ? "block" : "none";
+                if (!isPersil) persilStatusSelect.value = "";
+            }
+            if (attributeSearchFieldLabel) {
+                attributeSearchFieldLabel.textContent = isPersil
+                    ? "Status Persil"
+                    : "Jenis Tutupan Lahan / kata kunci";
+                attributeSearchFieldLabel.htmlFor = isPersil ? "persilStatusSelect" : "attributeValueInput";
             }
         }
 
@@ -3593,7 +3618,11 @@
 
         async function searchFeatureByAttribute() {
             const key = document.getElementById("attributeLayerSelect").value;
-            const query = document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID");
+            const persilStatus = key === "persil" && document.getElementById("persilStatusSelect")
+                ? document.getElementById("persilStatusSelect").value : "";
+            const query = key === "persil"
+                ? ""
+                : document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID");
             const status = document.getElementById("attributeSearchStatus");
             const lessThanInput = document.getElementById("areaLessThanInput");
             const greaterThanInput = document.getElementById("areaGreaterThanInput");
@@ -3614,8 +3643,12 @@
                 status.textContent = "Batas luas lebih dari harus lebih kecil daripada batas luas kurang dari.";
                 return;
             }
-            if (!query && maxArea === null && minArea === null) {
-                status.textContent = "Masukkan kata kunci atau isi salah satu filter luas persil.";
+            if (key === "persil" && !persilStatus && maxArea === null && minArea === null) {
+                status.textContent = "Pilih status Persil atau isi salah satu filter luas.";
+                return;
+            }
+            if (key !== "persil" && !query) {
+                status.textContent = "Masukkan kata kunci pencarian.";
                 return;
             }
 
@@ -3636,10 +3669,20 @@
                         if (minArea !== null && !(areaM2 > minArea)) return false;
                     }
 
+                    // Persil hanya difilter berdasarkan atribut STATUS:
+                    // "Bidang Terdaftar" atau "Belum Terdaftar".
+                    if (key === "persil" && persilStatus) {
+                        const actualStatus = props.STATUS ?? props.status ?? "";
+                        if (String(actualStatus).trim().toLocaleLowerCase("id-ID") !==
+                            persilStatus.trim().toLocaleLowerCase("id-ID")) {
+                            return false;
+                        }
+                    }
+
                     if (!query) return true;
 
                     // Tutupan lahan dicari khusus berdasarkan atribut "jenis".
-                    // Layer Persil dan ZNT tetap dapat dicari melalui seluruh atributnya.
+                    // ZNT tetap dapat dicari melalui seluruh atributnya.
                     const values = key === "tutupan"
                         ? [props.jenis ?? props.JENIS]
                         : Object.values(props);
@@ -3708,8 +3751,8 @@
                     map.openPopup(createFeaturePopup(layerTitles[key],first,0), bounds.getCenter());
                 }
                 status.textContent = matches.length.toLocaleString("id-ID") + " objek ditemukan pada " + layerTitles[key] +
-                    (key === "tutupan" ? " berdasarkan atribut jenis." : key === "persil" && (maxArea !== null || minArea !== null)
-                        ? " berdasarkan kata kunci dan/atau filter luas persil (m²)." : " berdasarkan atribut data.") +
+                    (key === "tutupan" ? " berdasarkan atribut jenis." : key === "persil"
+                        ? " berdasarkan status Persil dan/atau filter luas (m²)." : " berdasarkan atribut data.") +
                     (key === "persil" && matches.length > 1 ? " Pilih salah satu persil pada daftar di bawah filter untuk melihat lokasinya." : " Peta diarahkan ke hasil pencarian.");
             } catch (error) {
                 console.error("Pencarian atribut gagal:", error);
