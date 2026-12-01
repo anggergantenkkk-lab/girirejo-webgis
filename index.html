@@ -918,6 +918,7 @@
         #searchPanel .digitasi-panel-header { font-size:13px; }
         .digitasi-panel[hidden] { display:none; }
         .digitasi-panel-header { display:flex; align-items:center; justify-content:space-between; color:#173f70; font-size:14px; padding-bottom:10px; border-bottom:1px solid #e4ebf3; margin-bottom:12px; }
+        .search-panel-header { position:sticky; top:-16px; z-index:5; margin:-16px -14px 14px; padding:14px; background:#fff; border-bottom:1px solid #dce8dc; color:#285438; }
         .digitasi-close { border:0; background:transparent; color:#536579; font-size:24px; cursor:pointer; line-height:1; }
         .digitasi-panel-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
         .digitasi-control { min-width:0; }
@@ -2174,6 +2175,10 @@
                 </div>
             </section>
             <div id="searchToolsContent">
+                <div class="digitasi-panel-header search-panel-header">
+                    <strong>Pencarian</strong>
+                    <button type="button" class="digitasi-close" onclick="toggleSearchPanel(false)" aria-label="Tutup panel pencarian" title="Tutup pencarian">×</button>
+                </div>
             <section class="redesign-section">
                 <div class="redesign-panel-title">PENCARIAN LOKASI</div>
                 <label class="redesign-label" for="redesignCoordinateInput">Koordinat (latitude, longitude)</label>
