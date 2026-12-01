@@ -2142,7 +2142,96 @@
         @media(max-width:700px){.main-toolbar{gap:6px;padding:7px}.toolbar-contribution-button{margin-left:auto;padding:9px 10px;font-size:11px}.approved-contribution-overlay{padding:7px}.approved-contribution-dialog{height:96vh}.approved-contribution-dialog-header{padding:13px 15px}.approved-contribution-dialog-content{padding:12px}.approved-contribution-dialog-header h2{font-size:18px}.approved-workspace{grid-template-columns:1fr}.approved-control-sidebar{max-height:38vh}.approved-map-column{min-height:420px}#approvedContributionMap{height:420px;min-height:420px}.approved-control-sidebar .approved-summary-grid{grid-template-columns:1fr 1fr}}
         @media(max-width:430px){.toolbar-contribution-button{width:100%;margin-left:0}.main-toolbar{align-items:stretch}.main-toolbar .toolbar-group{flex:1 1 auto}}
 
-</style>
+
+        /* PENYESUAIAN UKURAN POPUP PENGAJUAN DATA */
+        #proposalModal .proposal-card {
+            width: min(940px, 100%);
+            max-height: 88vh;
+            padding: 18px;
+            border-radius: 14px;
+        }
+        #proposalModal .proposal-layout {
+            grid-template-columns: minmax(230px, 270px) minmax(0, 1fr);
+            gap: 17px;
+        }
+        #proposalModal .proposal-flow-panel {
+            padding: 18px;
+        }
+        #proposalModal .proposal-flow-panel h3 {
+            font-size: 19px;
+        }
+        #proposalModal .proposal-flow-intro {
+            margin-bottom: 14px;
+            font-size: 11px;
+        }
+        #proposalModal .proposal-flow-step {
+            grid-template-columns: 32px minmax(0, 1fr);
+            gap: 8px;
+            padding: 10px 0;
+        }
+        #proposalModal .proposal-flow-number {
+            font-size: 17px;
+        }
+        #proposalModal .proposal-flow-step strong {
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+        #proposalModal .proposal-flow-step p,
+        #proposalModal .proposal-flow-foot {
+            font-size: 10px;
+        }
+        #proposalModal .proposal-head {
+            margin-bottom: 11px;
+        }
+        #proposalModal .proposal-head h2 {
+            font-size: 18px;
+        }
+        #proposalModal .proposal-note {
+            font-size: 11px;
+            margin: 6px 0 10px;
+        }
+        #proposalModal .proposal-grid {
+            gap: 9px;
+        }
+        #proposalModal .proposal-field {
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+        #proposalModal .proposal-field label {
+            font-size: 12px;
+        }
+        #proposalModal .proposal-field input,
+        #proposalModal .proposal-field select,
+        #proposalModal .proposal-field textarea {
+            padding: 8px 9px;
+            font-size: 12px;
+        }
+        #proposalModal .proposal-field textarea {
+            min-height: 68px;
+        }
+        @media(max-width:760px) {
+            #proposalModal .proposal-card {
+                max-height: 92vh;
+                padding: 14px;
+            }
+            #proposalModal .proposal-layout {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            #proposalModal .proposal-flow-panel {
+                padding: 14px;
+            }
+        }
+        @media(max-width:650px) {
+            #proposalModal .proposal-grid {
+                grid-template-columns: 1fr;
+            }
+            #proposalModal .proposal-field.full {
+                grid-column: auto;
+            }
+        }
+
+        </style>
 </head>
 
 <body>
