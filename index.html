@@ -2109,7 +2109,25 @@
         .approved-contribution-close{flex:0 0 38px;width:38px;height:38px;border:0;border-radius:50%;background:#f0d18a;color:#23432d;font-size:27px;line-height:1;cursor:pointer}
         .approved-contribution-dialog-content{overflow-y:auto;padding:18px 22px;min-height:0}
         #approvedContributionSection{margin:0}
-        @media(max-width:700px){.main-toolbar{gap:6px;padding:7px}.toolbar-contribution-button{margin-left:auto;padding:9px 10px;font-size:11px}.approved-contribution-overlay{padding:7px}.approved-contribution-dialog{height:96vh}.approved-contribution-dialog-header{padding:13px 15px}.approved-contribution-dialog-content{padding:12px}.approved-contribution-dialog-header h2{font-size:18px}}
+        .approved-workspace{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:18px;min-height:0}
+        .approved-control-sidebar{min-width:0;max-height:calc(92vh - 105px);overflow-y:auto;padding:17px;background:linear-gradient(160deg,#f0f4e8,#dce8d2);border:1px solid #c3d3b9;border-radius:10px}
+        .approved-control-sidebar .approved-map-heading{font-size:20px}
+        .approved-control-sidebar .approved-map-subtitle{margin-bottom:11px}
+        .approved-control-sidebar .approved-map-note{margin:10px 0 15px}
+        .approved-sidebar-section-title{font-size:14px;font-weight:800;color:#285438;margin:16px 0 8px;padding-bottom:7px;border-bottom:1px solid #c4d4ba}
+        .approved-control-sidebar .approved-summary-grid{gap:8px;margin:8px 0 14px}
+        .approved-control-sidebar .approved-summary-card{padding:11px 10px}
+        .approved-control-sidebar .approved-summary-card strong{font-size:24px}
+        .approved-control-sidebar .approved-filter-grid{grid-template-columns:1fr;gap:9px;margin:9px 0}
+        .approved-control-sidebar .approved-filter-actions{margin:9px 0 13px}
+        .approved-control-sidebar .approved-filter-actions button{padding:9px 11px}
+        .approved-control-sidebar .approved-point-list{grid-template-columns:1fr;gap:8px}
+        .approved-map-column{min-width:0;display:flex;flex-direction:column}
+        .approved-map-column-heading{font-size:16px;font-weight:800;color:#285438;margin:3px 0 11px}
+        #approvedContributionMap{height:calc(92vh - 205px);min-height:420px;flex:1}
+        .approved-map-column .approved-map-note{margin-top:12px}
+        @media(max-width:850px){.approved-workspace{grid-template-columns:minmax(250px,310px) minmax(0,1fr);gap:12px}.approved-control-sidebar{padding:13px}#approvedContributionMap{min-height:360px}}
+        @media(max-width:700px){.main-toolbar{gap:6px;padding:7px}.toolbar-contribution-button{margin-left:auto;padding:9px 10px;font-size:11px}.approved-contribution-overlay{padding:7px}.approved-contribution-dialog{height:96vh}.approved-contribution-dialog-header{padding:13px 15px}.approved-contribution-dialog-content{padding:12px}.approved-contribution-dialog-header h2{font-size:18px}.approved-workspace{grid-template-columns:1fr}.approved-control-sidebar{max-height:38vh}.approved-map-column{min-height:420px}#approvedContributionMap{height:420px;min-height:420px}.approved-control-sidebar .approved-summary-grid{grid-template-columns:1fr 1fr}}
         @media(max-width:430px){.toolbar-contribution-button{width:100%;margin-left:0}.main-toolbar{align-items:stretch}.main-toolbar .toolbar-group{flex:1 1 auto}}
 
 </style>
@@ -2857,37 +2875,41 @@
             </div>
             <div class="approved-contribution-dialog-content">
                 <!-- DATA KONTRIBUSI USER -->
-                <section class="profile-section" id="approvedContributionSection">
-                    <div class="approved-kicker">WEBGIS GIRIREJO · PETA KONTRIBUSI USER</div>
-                    <div class="approved-map-heading"><span class="pin">📍</span><span>Data Kontribusi User</span></div>
-                    <p class="approved-map-subtitle">Data approved · Basemap citra satelit</p>
-                    <p class="approved-map-note">Marker pada peta ini hanya menampilkan data user yang sudah disetujui admin dengan latar citra satelit.</p>
+                <section class="approved-workspace" id="approvedContributionSection">
+                    <aside class="approved-control-sidebar">
+                        <div class="approved-kicker">PETA BARU REVISI</div>
+                        <div class="approved-map-heading"><span class="pin">📍</span><span>Data Kontribusi User</span></div>
+                        <p class="approved-map-subtitle">Data approved · Basemap citra satelit</p>
+                        <p class="approved-map-note">Marker pada peta ini hanya menampilkan data user yang sudah disetujui admin dengan latar citra satelit.</p>
 
-                    <div class="profile-section-title" style="font-size:16px;margin-top:20px">Ringkasan</div>
-                    <div class="approved-summary-grid">
-                        <div class="approved-summary-card"><span>✅ Total Titik</span><strong id="approvedTotalCount">0</strong></div>
-                        <div class="approved-summary-card"><span>📍 Ditampilkan</span><strong id="approvedShownCount">0</strong></div>
-                    </div>
+                        <div class="approved-sidebar-section-title">Ringkasan · Status Data Approved</div>
+                        <div class="approved-summary-grid">
+                            <div class="approved-summary-card"><span>✅ Total Titik</span><strong id="approvedTotalCount">0</strong></div>
+                            <div class="approved-summary-card"><span>📍 Ditampilkan</span><strong id="approvedShownCount">0</strong></div>
+                        </div>
 
-                    <div class="profile-section-title" style="font-size:16px">Filter</div>
-                    <div class="approved-filter-grid">
-                        <div class="approved-filter-field"><label for="approvedTypeFilter">Jenis Data</label><select id="approvedTypeFilter"><option value="">Semua Jenis</option></select></div>
-                        <div class="approved-filter-field"><label for="approvedKeyword">Kata Kunci</label><input id="approvedKeyword" type="text" placeholder="Cari nama, kategori, alamat..."></div>
-                    </div>
-                    <div class="approved-filter-actions">
-                        <button class="approved-zoom-btn" id="approvedZoomAll" type="button">Zoom Semua</button>
-                        <button class="approved-reset-btn" id="approvedResetFilter" type="button">Reset Filter</button>
-                    </div>
+                        <div class="approved-sidebar-section-title">Filter · Cari Data Approved</div>
+                        <div class="approved-filter-grid">
+                            <div class="approved-filter-field"><label for="approvedTypeFilter">Jenis Data</label><select id="approvedTypeFilter"><option value="">Semua Jenis</option></select></div>
+                            <div class="approved-filter-field"><label for="approvedKeyword">Kata Kunci</label><input id="approvedKeyword" type="text" placeholder="Cari nama, kategori, alamat..."></div>
+                        </div>
+                        <div class="approved-filter-actions">
+                            <button class="approved-zoom-btn" id="approvedZoomAll" type="button">Zoom Semua</button>
+                            <button class="approved-reset-btn" id="approvedResetFilter" type="button">Reset Filter</button>
+                        </div>
 
-                    <div class="approved-list-heading">📋 Data yang Tampil</div>
-                    <div id="approvedPointList" class="approved-point-list">
-                        <div class="approved-empty-list">Memuat daftar titik kontribusi...</div>
-                    </div>
+                        <div class="approved-list-heading">📋 Daftar Titik · Data yang Tampil</div>
+                        <div id="approvedPointList" class="approved-point-list">
+                            <div class="approved-empty-list">Memuat daftar titik kontribusi...</div>
+                        </div>
+                    </aside>
 
-                    <div class="approved-list-heading">Peta Kontribusi User · Citra Satelit</div>
-                    <div id="approvedContributionMap" role="application" aria-label="Peta data kontribusi yang disetujui admin"></div>
-                    <p class="approved-map-status" id="approvedMapStatus" aria-live="polite">Memuat data kontribusi yang telah disetujui admin...</p>
-                    <p class="approved-map-note"><strong>Catatan:</strong> peta ini terpisah dari peta utama. Data akan muncul sebagai titik setelah user mengirim usulan dan admin memberi status <strong>disetujui</strong>.</p>
+                    <div class="approved-map-column">
+                        <div class="approved-map-column-heading">Peta Kontribusi User · Citra Satelit</div>
+                        <div id="approvedContributionMap" role="application" aria-label="Peta data kontribusi yang disetujui admin"></div>
+                        <p class="approved-map-status" id="approvedMapStatus" aria-live="polite">Memuat data kontribusi yang telah disetujui admin...</p>
+                        <p class="approved-map-note"><strong>Catatan:</strong> peta ini terpisah dari peta utama. Data akan muncul sebagai titik setelah user mengirim usulan dan admin memberi status <strong>approved</strong>.</p>
+                    </div>
                 </section>
             </div>
         </div>
