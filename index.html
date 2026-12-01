@@ -1098,6 +1098,14 @@
         #digitasiDownloadPanel .digitasi-shapes button:nth-child(3).is-selected { background:#c47a16; border-color:#8a5100; color:#fff; box-shadow:0 0 0 2px rgba(196,122,22,.18); }
         #digitasiDownloadPanel .digitasi-shapes button:nth-child(4).is-selected { background:#7448b8; border-color:#6035a0; color:#fff; box-shadow:0 0 0 2px rgba(116,72,184,.18); }
         #digitasiDownloadPanel .digitasi-shapes button.is-selected { transform:translateY(-1px); }
+        /* Tombol alat ukur berubah warna saat dipilih */
+        #measureToolsPanel .measure-shapes button.is-selected {
+            background:#285438 !important;
+            border-color:#1d402b !important;
+            color:#fff !important;
+            box-shadow:0 0 0 2px rgba(40,84,56,.18);
+            transform:translateY(-1px);
+        }
         .digitasi-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
         .digitasi-actions .digitasi-danger { color:#a52b2b; border-color:#e8caca; background:#fff7f7; }
         .digitasi-count strong { color:#1457a6; font-size:16px; }
@@ -3995,6 +4003,12 @@
                 button.classList.toggle('is-selected', !!isSelected);
                 button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
             });
+            const measureButtons = document.querySelectorAll('#measureToolsPanel .measure-shapes button');
+            measureButtons.forEach(button => {
+                const isSelected = button.getAttribute('onclick')?.includes("'" + type + "'");
+                button.classList.toggle('is-selected', !!isSelected);
+                button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
             if (activeDrawHandler) {
                 activeDrawHandler.disable();
                 activeDrawHandler = null;
@@ -4389,6 +4403,10 @@
             isDrawingMode = false;
             map.getContainer().classList.remove('digitasi-cursor-active');
             document.querySelectorAll('#digitasiDownloadPanel .digitasi-shapes button').forEach(function(button) {
+                button.classList.remove('is-selected');
+                button.setAttribute('aria-pressed', 'false');
+            });
+            document.querySelectorAll('#measureToolsPanel .measure-shapes button').forEach(function(button) {
                 button.classList.remove('is-selected');
                 button.setAttribute('aria-pressed', 'false');
             });
