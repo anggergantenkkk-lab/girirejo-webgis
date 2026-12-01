@@ -4444,9 +4444,16 @@
                     feature.properties = { jenis: digitasiName || defaultName };
                 });
 
+                // Nama shapefile di dalam ZIP mengikuti nama ZIP yang dipilih pengguna.
+                // Folder dikosongkan agar file SHP/SHX/DBF/PRJ langsung berada di root arsip,
+                // bukan di dalam folder hasil_digitasi/hasil_digitasi.
+                const zipBaseName = (saveHandle ? saveHandle.name : fileBase)
+                    .replace(/\\.zip$/i, "")
+                    .trim() || fileBase;
+
                 const blob = await shpwrite.zip(data, {
-                    folder: fileBase,
-                    filename: fileBase,
+                    folder: "",
+                    filename: zipBaseName,
                     outputType: "blob"
                 });
 
