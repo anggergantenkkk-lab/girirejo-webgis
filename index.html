@@ -1824,10 +1824,10 @@
 
             <div class="redesign-section" id="customLayerSection">
                 <div class="redesign-panel-title">TAMBAH LAYER</div>
-                <label class="redesign-label" for="customLayerFile">Pilih file KML atau komponen Shapefile</label>
-                <input class="redesign-input" id="customLayerFile" type="file" accept=".kml,.zip,.shp,.shx,.dbf,.prj,.cpg" multiple />
+                <label class="redesign-label" for="customLayerFile">Pilih file GeoJSON, KML, ZIP, atau komponen Shapefile</label>
+                <input class="redesign-input" id="customLayerFile" type="file" accept=".geojson,.json,.kml,.zip,.shp,.shx,.dbf,.prj,.cpg,application/geo+json,application/json" multiple />
                 <button class="redesign-action" type="button" onclick="addCustomLayer()">＋ Tambahkan ke Peta</button>
-                <div class="redesign-help">KML dapat dipilih satu file. File .shp dapat dipilih sendiri untuk menampilkan geometri. Untuk menampilkan atribut, sertakan file .dbf; sertakan .prj agar sistem koordinat terbaca tepat (terutama jika bukan EPSG:4326).</div>
+                <div class="redesign-help">GeoJSON (.geojson atau .json) dapat dipilih langsung. KML dapat dipilih satu file. Untuk Shapefile, pilih .shp beserta .dbf untuk atribut dan .prj agar sistem koordinat terbaca tepat.</div>
                 <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
                 <div id="customLayerList"></div>
             </div>
@@ -4346,9 +4346,39 @@
                 }
 
                 const collections = [];
+                const geojsonFiles = files.filter(function(file) { return /\.(geojson|json)$/i.test(file.name); });
                 const kmlFiles = files.filter(function(file) { return /\.kml$/i.test(file.name); });
                 const zipFiles = files.filter(function(file) { return /\.zip$/i.test(file.name); });
                 const shpFiles = files.filter(function(file) { return /\.shp$/i.test(file.name); });
+
+                // Baca GeoJSON standar (.geojson/.json) secara langsung.
+                for (const file of geojsonFiles) {
+                    let parsed;
+                    try {
+                        parsed = JSON.parse(await file.text());
+                    } catch (parseError) {
+                        throw new Error("File " + file.name + " bukan JSON yang valid.");
+                    }
+
+                    let featureCollection;
+                    if (parsed && parsed.type === "FeatureCollection" && Array.isArray(parsed.features)) {
+                        featureCollection = parsed;
+                    } else if (parsed && parsed.type === "Feature") {
+                        featureCollection = {type:"FeatureCollection", features:[parsed]};
+                    } else if (parsed && ["Point","MultiPoint","LineString","MultiLineString","Polygon","MultiPolygon","GeometryCollection"].includes(parsed.type)) {
+                        featureCollection = {
+                            type:"FeatureCollection",
+                            features:[{type:"Feature", properties:{}, geometry:parsed}]
+                        };
+                    } else {
+                        throw new Error("Struktur GeoJSON " + file.name + " tidak dikenali. Gunakan FeatureCollection atau Feature GeoJSON yang valid.");
+                    }
+
+                    collections.push({
+                        name:file.name.replace(/\.(geojson|json)$/i, ""),
+                        data:featureCollection
+                    });
+                }
 
                 if (kmlFiles.length && (zipFiles.length || shpFiles.length)) {
                     throw new Error("Tambahkan KML atau Shapefile dalam satu proses secara terpisah.");
@@ -4418,7 +4448,7 @@
                 }
 
                 if (!collections.length) {
-                    throw new Error("Tidak ditemukan file KML atau Shapefile. Untuk SHP tanpa ZIP, pilih file .shp dan .dbf sekaligus.");
+                    throw new Error("Tidak ditemukan data GeoJSON, KML, atau Shapefile yang didukung. Untuk SHP, pilih file .shp dan file pendampingnya.");
                 }
 
                 const addedLayers = [];
