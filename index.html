@@ -1583,11 +1583,11 @@
             <div class="panel">
                 <div class="panel-title">Legenda Peta Persil</div>
                 <div class="legend-item">
-                    <span class="legend-color" style="background:#2E8B57;border:2px solid #17613A;"></span>
+                    <span class="legend-color" style="background:#78B7C5;border:2px solid #276678;"></span>
                     Bidang Terdaftar
                 </div>
                 <div class="legend-item">
-                    <span class="legend-color" style="background:#F28C28;border:2px solid #B85C00;"></span>
+                    <span class="legend-color" style="background:#D99A83;border:2px solid #A65D45;"></span>
                     Belum Terdaftar
                 </div>
             </div>
@@ -1734,8 +1734,8 @@
                 <input class="redesign-opacity" id="opacity-persil" type="range" min="0" max="100" value="85" oninput="setOpacity('persil',this.value);document.getElementById('opacity-value-persil').textContent=this.value+'%'">
                 <div class="redesign-opacity-caption"><span>Transparan</span><strong id="opacity-value-persil">85%</strong><span>Pekat</span></div>
                 <div class="redesign-legend" id="legend-persil">
-                    <div class="legend-item"><span class="legend-color" style="background:#2E8B57;border:2px solid #17613A"></span>Bidang Terdaftar</div>
-                    <div class="legend-item"><span class="legend-color" style="background:#F28C28;border:2px solid #B85C00"></span>Belum Terdaftar</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#78B7C5;border:2px solid #276678"></span>Bidang Terdaftar</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#D99A83;border:2px solid #A65D45"></span>Belum Terdaftar</div>
                 </div>
             </div>
             <div class="redesign-layer">
@@ -2627,32 +2627,33 @@
                 (feature.properties || {}).STATUS || ""
             ).trim().toLowerCase();
 
+            // Palet warna lembut agar batas bidang tetap jelas di atas citra satelit.
             if (status === "bidang terdaftar") {
                 return {
-                    color: "#17613A",
-                    weight: 1.2,
+                    color: "#276678",
+                    weight: 1.15,
                     opacity: 0.95,
-                    fillColor: "#2E8B57",
-                    fillOpacity: 0.42
+                    fillColor: "#78B7C5",
+                    fillOpacity: 0.30
                 };
             }
 
             if (status === "belum terdaftar") {
                 return {
-                    color: "#B85C00",
-                    weight: 1.4,
-                    opacity: 1,
-                    fillColor: "#F28C28",
-                    fillOpacity: 0.58
+                    color: "#A65D45",
+                    weight: 1.25,
+                    opacity: 0.95,
+                    fillColor: "#D99A83",
+                    fillOpacity: 0.34
                 };
             }
 
             return {
-                color: "#555555",
+                color: "#64748B",
                 weight: 1,
                 opacity: 0.9,
-                fillColor: "#BDBDBD",
-                fillOpacity: 0.35
+                fillColor: "#CBD5E1",
+                fillOpacity: 0.28
             };
         }
 
@@ -3161,16 +3162,22 @@
                 }, []);
             }
 
-            // Hitung luas setiap bidang persil langsung dari geometri GeoJSON.
-            // Turf menghitung luas dalam m²; dibagi 10.000 untuk memperoleh hektare.
+            // Hitung luas setiap bidang persil dari geometri GeoJSON.
+            // Turf menghasilkan luas dalam meter persegi.
             const isPersilFeature =
                 layerTitle === "Peta Persil Girirejo" &&
                 feature.geometry &&
                 ["Polygon", "MultiPolygon"].includes(feature.geometry.type);
 
             if (isPersilFeature) {
-                const luasPersilHa = turf.area(feature) / 10000;
-                entries.push(["Luas Persil (Ha)", luasPersilHa.toFixed(4)]);
+                const luasPersilM2 = turf.area(feature);
+                entries.push([
+                    "Luas Persil (m²)",
+                    luasPersilM2.toLocaleString("id-ID", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }) + " m²"
+                ]);
             }
 
             if (hasLandcoverFields) {
