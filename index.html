@@ -857,6 +857,78 @@
             box-shadow: 0 0 1px rgba(0, 0, 0, 0.65) !important;
         }
 
+    
+        /* REDESAIN TATA LETAK: PENCARIAN - PETA - LAYER */
+        .main-toolbar {
+            height: 48px; min-height: 48px; display:flex; align-items:center; gap:8px;
+            padding:6px 14px; background:#fff; border-bottom:1px solid #dfe6dc;
+            box-shadow:0 2px 5px rgba(0,0,0,.06); position:relative; z-index:450;
+            overflow-x:auto; white-space:nowrap;
+        }
+        .toolbar-group { display:flex; align-items:center; gap:6px; padding-right:10px; border-right:1px solid #e4e9e2; }
+        .toolbar-group:last-child { border-right:0; }
+        .toolbar-button {
+            border:1px solid #d7e1d5; background:#f7faf6; color:#285438; border-radius:5px;
+            padding:8px 11px; font-size:12px; font-weight:700; cursor:pointer;
+        }
+        .toolbar-button:hover { background:#e7f0e5; border-color:#9bb69a; }
+        .toolbar-select { width:auto; min-width:145px; padding:7px 9px; font-size:12px; }
+        .main-container { height:calc(100vh - 113px); min-height:300px; display:flex; }
+        #sidebar { display:none !important; }
+        #searchPanel {
+            width:285px; min-width:255px; background:#fff; padding:16px 14px;
+            overflow-y:auto; border-right:1px solid #e1e7df; z-index:400;
+        }
+        #rightLayerPanel {
+            width:285px; min-width:255px; background:#fff; padding:16px 14px;
+            overflow-y:auto; border-left:1px solid #e1e7df; z-index:400;
+        }
+        .redesign-panel-title {
+            color:#285438; font-size:14px; font-weight:800; padding-bottom:10px;
+            border-bottom:2px solid #dce8dc; margin-bottom:13px;
+        }
+        .redesign-section { margin-bottom:20px; }
+        .redesign-label { display:block; color:#58645a; font-size:12px; font-weight:700; margin:10px 0 6px; }
+        .redesign-input, .redesign-select {
+            width:100%; padding:10px; border:1px solid #ccd7ca; border-radius:5px;
+            background:#fff; font-size:12px; color:#303a31;
+        }
+        .redesign-action {
+            width:100%; border:0; border-radius:5px; padding:10px; margin-top:8px;
+            background:#285438; color:#fff; font-size:12px; font-weight:700; cursor:pointer;
+        }
+        .redesign-action:hover { background:#1d4029; }
+        .redesign-help { color:#788078; font-size:11px; line-height:1.55; margin-top:8px; }
+        .redesign-layer {
+            border:1px solid #e0e7de; border-radius:7px; padding:11px; margin-bottom:11px;
+            background:#fff;
+        }
+        .redesign-layer-head { display:flex; align-items:center; gap:8px; }
+        .redesign-layer-head input { width:16px; height:16px; accent-color:#285438; }
+        .redesign-layer-head label { flex:1; font-size:12px; font-weight:700; color:#344438; cursor:pointer; }
+        .legend-toggle {
+            border:1px solid #d7e1d5; color:#285438; background:#f7faf6; border-radius:4px;
+            padding:5px 7px; font-size:10px; cursor:pointer;
+        }
+        .redesign-legend { display:none; padding:9px 2px 2px; border-top:1px solid #edf0eb; margin-top:9px; }
+        .redesign-legend.open { display:block; }
+        .redesign-opacity { width:100%; accent-color:#285438; margin-top:5px; }
+        .redesign-opacity-caption { display:flex; justify-content:space-between; color:#788078; font-size:10px; margin-top:7px; }
+        .redesign-footer { color:#899189; font-size:10px; line-height:1.6; text-align:center; padding-top:12px; border-top:1px solid #e5eae3; }
+        #attributeSearchStatus { font-size:11px; color:#526653; line-height:1.5; margin-top:9px; }
+        @media (max-width:900px) {
+            #searchPanel,#rightLayerPanel { width:235px; min-width:210px; padding:12px 10px; }
+            .toolbar-button { padding:7px 8px; }
+        }
+        @media (max-width:650px) {
+            body { overflow:auto; }
+            header { height:58px; }
+            .main-toolbar { height:46px; min-height:46px; }
+            .main-container { height:calc(100vh - 104px); overflow-x:auto; }
+            #searchPanel,#rightLayerPanel { width:220px; min-width:220px; }
+            #map { min-width:320px; }
+        }
+
     </style>
 </head>
 
@@ -906,7 +978,64 @@
     </header>
 
     <!-- KONTEN UTAMA -->
+
+    <!-- TOOLBAR PETA -->
+    <nav class="main-toolbar" aria-label="Toolbar peta">
+        <div class="toolbar-group">
+            <button class="toolbar-button" onclick="map.setView([girirejoLatitude,girirejoLongitude],17);">⌂ Beranda Peta</button>
+            <select class="toolbar-select" id="redesignBasemapSelect" aria-label="Peta dasar">
+                <option value="osm">OpenStreetMap</option>
+                <option value="satellite">Citra Satelit</option>
+                <option value="terrain">Terrain</option>
+            </select>
+        </div>
+        <div class="toolbar-group">
+            <button class="toolbar-button" onclick="startDrawing('polyline')">／ Ukur Jarak</button>
+            <button class="toolbar-button" onclick="startDrawing('polygon')">⬠ Ukur Luas</button>
+            <button class="toolbar-button" onclick="startDrawing('rectangle')">▭ Digitasi</button>
+            <button class="toolbar-button" onclick="clearDrawings()">Hapus Gambar</button>
+        </div>
+        <div class="toolbar-group">
+            <select class="toolbar-select" id="downloadLayerSelect" aria-label="Pilih data untuk diunduh">
+                <option value="tutupan">Unduh Tutupan Lahan</option>
+                <option value="persil">Unduh Persil</option>
+                <option value="znt">Unduh ZNT</option>
+                <option value="batas">Unduh Batas Desa</option>
+            </select>
+            <button class="toolbar-button" onclick="downloadGeoJSON()">↓ Unduh GeoJSON</button>
+        </div>
+    </nav>
+
     <div class="main-container">
+
+
+        <!-- PANEL PENCARIAN -->
+        <aside id="searchPanel">
+            <section class="redesign-section">
+                <div class="redesign-panel-title">PENCARIAN LOKASI</div>
+                <label class="redesign-label" for="redesignCoordinateInput">Koordinat (latitude, longitude)</label>
+                <input class="redesign-input" type="text" id="redesignCoordinateInput" placeholder="Contoh: -7.455363, 110.237901">
+                <button class="redesign-action" onclick="searchRedesignCoordinate()">Cari Lokasi</button>
+            </section>
+            <section class="redesign-section">
+                <div class="redesign-panel-title">PENCARIAN ATRIBUT</div>
+                <label class="redesign-label" for="attributeLayerSelect">Pilih Layer</label>
+                <select class="redesign-select" id="attributeLayerSelect">
+                    <option value="tutupan">Tutupan Lahan</option>
+                    <option value="persil">Persil</option>
+                    <option value="znt">Zona Nilai Tanah (ZNT)</option>
+                </select>
+                <label class="redesign-label" for="attributeFieldSelect">Pilih Kolom Atribut</label>
+                <select class="redesign-select" id="attributeFieldSelect"><option value="*">Semua Atribut</option></select>
+                <label class="redesign-label" for="attributeValueInput">Kata kunci / nilai atribut</label>
+                <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Pemakaman">
+                <button class="redesign-action" onclick="searchFeatureByAttribute()">Cari Objek</button>
+                <button class="toolbar-button" style="width:100%;margin-top:7px;" onclick="clearAttributeSearch()">Hapus Hasil Pencarian</button>
+                <div id="attributeSearchStatus" aria-live="polite">Pilih layer dan kolom, lalu masukkan kata kunci atribut</div>
+                <p class="redesign-help">Pencarian membaca kolom atribut langsung dari data GeoJSON pada layer yang dipilih.</p>
+            </section>
+            <div class="redesign-footer">WEBGIS DESA GIRIREJO<br>Kecamatan Tegalrejo • Kabupaten Magelang</div>
+        </aside>
 
         <!-- SIDEBAR -->
         <aside id="sidebar">
@@ -1099,6 +1228,70 @@
 
         <!-- PETA -->
         <div id="map"></div>
+
+        <!-- PANEL PENGATURAN LAYER -->
+        <aside id="rightLayerPanel">
+            <div class="redesign-panel-title">PENGATURAN LAYER</div>
+            <div class="redesign-layer">
+                <div class="redesign-layer-head">
+                    <input type="checkbox" id="view-tutupan" checked>
+                    <label for="view-tutupan">Tutupan Lahan</label>
+                    <button class="legend-toggle" onclick="toggleRedesignLegend('legend-tutupan',this)">Lihat Legenda</button>
+                </div>
+                <label class="redesign-label" for="opacity-tutupan">Transparansi</label>
+                <input class="redesign-opacity" id="opacity-tutupan" type="range" min="0" max="100" value="85" oninput="setOpacity('tutupan',this.value);document.getElementById('opacity-value-tutupan').textContent=this.value+'%'">
+                <div class="redesign-opacity-caption"><span>Transparan</span><strong id="opacity-value-tutupan">85%</strong><span>Pekat</span></div>
+                <div class="redesign-legend" id="legend-tutupan">
+                    <div class="legend-item"><span class="legend-color" style="background:#F21D20"></span>Jalan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#B7FF9B"></span>Kebun Campuran</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#49D500"></span>Permukaan/Lapangan Diperkeras</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#FFC5B7"></span>Bangunan Hunian</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#CECECE"></span>Pekarangan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E8F5E2"></span>Sawah</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#66FFFF"></span>Sungai</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#FFFF80"></span>Tegalan/Ladang</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#FFAD83"></span>Bangunan Industri</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E3AEBB"></span>Bangunan Kesehatan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E4D2A5"></span>Bangunan Pendidikan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#F9C1D4"></span>Perdagangan dan Jasa</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#AAA1B9"></span>Bangunan Peribadatan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#C49A7D"></span>Bangunan Perkantoran</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#BDBD6D"></span>Pertahanan dan Keamanan</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E0D0A3"></span>Bangunan Utilitas</div>
+                </div>
+            </div>
+            <div class="redesign-layer">
+                <div class="redesign-layer-head">
+                    <input type="checkbox" id="view-persil">
+                    <label for="view-persil">Persil</label>
+                    <button class="legend-toggle" onclick="toggleRedesignLegend('legend-persil',this)">Lihat Legenda</button>
+                </div>
+                <label class="redesign-label" for="opacity-persil">Transparansi</label>
+                <input class="redesign-opacity" id="opacity-persil" type="range" min="0" max="100" value="85" oninput="setOpacity('persil',this.value);document.getElementById('opacity-value-persil').textContent=this.value+'%'">
+                <div class="redesign-opacity-caption"><span>Transparan</span><strong id="opacity-value-persil">85%</strong><span>Pekat</span></div>
+                <div class="redesign-legend" id="legend-persil">
+                    <div class="legend-item"><span class="legend-color" style="background:#2E8B57;border:2px solid #17613A"></span>Bidang Terdaftar</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#F28C28;border:2px solid #B85C00"></span>Belum Terdaftar</div>
+                </div>
+            </div>
+            <div class="redesign-layer">
+                <div class="redesign-layer-head">
+                    <input type="checkbox" id="view-znt" checked>
+                    <label for="view-znt">Zona Nilai Tanah (ZNT)</label>
+                    <button class="legend-toggle" onclick="toggleRedesignLegend('legend-znt',this)">Lihat Legenda</button>
+                </div>
+                <label class="redesign-label" for="opacity-znt">Transparansi</label>
+                <input class="redesign-opacity" id="opacity-znt" type="range" min="0" max="100" value="85" oninput="setOpacity('znt',this.value);document.getElementById('opacity-value-znt').textContent=this.value+'%'">
+                <div class="redesign-opacity-caption"><span>Transparan</span><strong id="opacity-value-znt">85%</strong><span>Pekat</span></div>
+                <div class="redesign-legend" id="legend-znt">
+                    <div class="legend-item"><span class="legend-color" style="background:#65A765"></span>Nilai Rendah</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#E9C46A"></span>Nilai Menengah</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#D9534F"></span>Nilai Tinggi / Lainnya</div>
+                </div>
+            </div>
+            <div class="redesign-help">Centang layer untuk menampilkan atau menyembunyikan data pada peta. Atur transparansi sesuai kebutuhan visualisasi.</div>
+        </aside>
+
 
     </div>
 
@@ -2070,24 +2263,24 @@
 
         function setOpacity(layer, value) {
             const opacity = Math.max(0, Math.min(100, Number(value))) / 100;
-            if (!layers[layer]) return;
-            layers[layer].eachLayer(function(groupLayer) {
-                if (typeof groupLayer.setStyle === "function") {
-                    groupLayer.setStyle({
-                        opacity: opacity,
-                        fillOpacity: opacity * (layer === "znt" ? 0.62 : 0.78)
-                    });
-                } else if (typeof groupLayer.eachLayer === "function") {
-                    groupLayer.eachLayer(function(featureLayer) {
-                        if (typeof featureLayer.setStyle === "function") {
-                            featureLayer.setStyle({
-                                opacity: opacity,
-                                fillOpacity: opacity * (layer === "znt" ? 0.62 : 0.78)
-                            });
-                        }
-                    });
-                }
-            });
+            const fillBase = layer === "znt" ? 0.62 : (layer === "persil" ? 0.58 : 0.78);
+            const target = layer === "persil" ? persilFeatureLayer : layers[layer];
+            if (!target) return;
+            if (typeof target.setStyle === "function") {
+                target.setStyle({ opacity: opacity, fillOpacity: opacity * fillBase });
+            } else if (typeof target.eachLayer === "function") {
+                target.eachLayer(function(groupLayer) {
+                    if (typeof groupLayer.setStyle === "function") {
+                        groupLayer.setStyle({ opacity: opacity, fillOpacity: opacity * fillBase });
+                    } else if (typeof groupLayer.eachLayer === "function") {
+                        groupLayer.eachLayer(function(featureLayer) {
+                            if (typeof featureLayer.setStyle === "function") {
+                                featureLayer.setStyle({ opacity: opacity, fillOpacity: opacity * fillBase });
+                            }
+                        });
+                    }
+                });
+            }
         }
 
 
@@ -2588,6 +2781,148 @@
             popup.setContent(html);
 
         });
+
+
+
+        // =========================================
+        // FUNGSI TAMBAHAN TATA LETAK BARU
+        // =========================================
+        function toggleRedesignLegend(id, button) {
+            const legend = document.getElementById(id);
+            legend.classList.toggle("open");
+            button.textContent = legend.classList.contains("open") ? "Tutup Legenda" : "Lihat Legenda";
+        }
+
+        document.getElementById("redesignBasemapSelect").addEventListener("change", function() {
+            document.getElementById("basemapSelect").value = this.value;
+            document.getElementById("basemapSelect").dispatchEvent(new Event("change"));
+        });
+
+        ["tutupan","persil","znt"].forEach(function(key) {
+            const visibleToggle = document.getElementById("view-" + key);
+            const originalToggle = document.getElementById(key);
+            visibleToggle.addEventListener("change", function() {
+                originalToggle.checked = this.checked;
+                originalToggle.dispatchEvent(new Event("change"));
+            });
+            originalToggle.addEventListener("change", function() {
+                visibleToggle.checked = originalToggle.checked;
+            });
+        });
+
+        function searchRedesignCoordinate() {
+            document.getElementById("coordinateInput").value = document.getElementById("redesignCoordinateInput").value;
+            searchCoordinate();
+        }
+
+        let attributeSearchHighlight = null;
+
+        function clearAttributeSearch() {
+            if (attributeSearchHighlight) {
+                map.removeLayer(attributeSearchHighlight);
+                attributeSearchHighlight = null;
+            }
+            document.getElementById("attributeSearchStatus").textContent = "Hasil pencarian dibersihkan.";
+        }
+
+        async function refreshAttributeFields() {
+            const key = document.getElementById("attributeLayerSelect").value;
+            const fieldSelect = document.getElementById("attributeFieldSelect");
+            fieldSelect.innerHTML = '<option value="*">Semua Atribut</option>';
+            try {
+                const data = await getGeoJSONData(key);
+                const fields = new Set();
+                data.features.forEach(function(feature) {
+                    Object.keys(feature.properties || {}).forEach(function(field) { fields.add(field); });
+                });
+                Array.from(fields).sort().forEach(function(field) {
+                    const option = document.createElement("option");
+                    option.value = field;
+                    option.textContent = formatFieldName(field);
+                    fieldSelect.appendChild(option);
+                });
+                document.getElementById("attributeSearchStatus").textContent =
+                    data.features.length.toLocaleString("id-ID") + " objek tersedia. Pilih kolom atribut untuk pencarian.";
+            } catch (error) {
+                document.getElementById("attributeSearchStatus").textContent = "Data layer gagal dibaca: " + error.message;
+            }
+        }
+
+        document.getElementById("attributeLayerSelect").addEventListener("change", refreshAttributeFields);
+
+        async function searchFeatureByAttribute() {
+            const key = document.getElementById("attributeLayerSelect").value;
+            const field = document.getElementById("attributeFieldSelect").value;
+            const query = document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID");
+            const status = document.getElementById("attributeSearchStatus");
+            if (!query) { status.textContent = "Masukkan kata kunci atau nilai atribut terlebih dahulu."; return; }
+            status.textContent = "Sedang mencari objek...";
+            try {
+                const data = await getGeoJSONData(key);
+                const matches = data.features.filter(function(feature) {
+                    const props = feature.properties || {};
+                    const values = field === "*" ? Object.values(props) : [props[field]];
+                    return values.some(function(value) {
+                        return value !== null && value !== undefined &&
+                            String(value).toLocaleLowerCase("id-ID").includes(query);
+                    });
+                });
+                if (attributeSearchHighlight) map.removeLayer(attributeSearchHighlight);
+                if (!matches.length) {
+                    status.textContent = "Tidak ditemukan objek dengan kata kunci tersebut pada " + layerTitles[key] + ".";
+                    return;
+                }
+                const oldToggle = document.getElementById(key);
+                if (!oldToggle.checked) {
+                    oldToggle.checked = true;
+                    oldToggle.dispatchEvent(new Event("change"));
+                }
+                const style = key === "tutupan"
+                    ? {color:"#143d20",weight:3,fillColor:"#fff176",fillOpacity:0.75}
+                    : key === "znt"
+                        ? {color:"#742b27",weight:3,fillColor:"#ffec70",fillOpacity:0.72}
+                        : {color:"#123d28",weight:2.5,fillColor:"#7ee6a0",fillOpacity:0.7};
+                attributeSearchHighlight = L.geoJSON({type:"FeatureCollection",features:matches}, {
+                    style: style,
+                    pointToLayer: function(feature, latlng) {
+                        return L.circleMarker(latlng,{radius:9,color:"#163d25",weight:3,fillColor:"#ffe66d",fillOpacity:1});
+                    }
+                }).addTo(map);
+                const bounds = attributeSearchHighlight.getBounds();
+                if (bounds.isValid()) map.fitBounds(bounds.pad(0.18), {maxZoom:19});
+                const first = matches[0];
+                if (first.geometry && first.geometry.type === "Point") {
+                    const c = first.geometry.coordinates;
+                    L.popup().setLatLng([c[1],c[0]]).setContent(createFeaturePopup(layerTitles[key],first,0)).openOn(map);
+                } else if (bounds.isValid()) {
+                    map.openPopup(createFeaturePopup(layerTitles[key],first,0), bounds.getCenter());
+                }
+                status.textContent = matches.length.toLocaleString("id-ID") + " objek ditemukan pada " + layerTitles[key] + ". Peta diarahkan ke hasil pencarian.";
+            } catch (error) {
+                console.error("Pencarian atribut gagal:", error);
+                status.textContent = "Pencarian gagal: " + error.message;
+            }
+        }
+
+        async function downloadGeoJSON() {
+            const key = document.getElementById("downloadLayerSelect").value;
+            try {
+                const data = await getGeoJSONData(key);
+                const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/geo+json"});
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "girirejo_" + key + ".geojson";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                alert("Data gagal diunduh: " + error.message);
+            }
+        }
+
+        refreshAttributeFields();
 
 
         // =========================================
