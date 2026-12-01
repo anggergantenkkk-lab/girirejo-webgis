@@ -2041,7 +2041,18 @@
     #openAccountBtn{background:#214b34;color:#fff;border:1px solid #d5ad55}
     .proposal-modal{position:fixed;inset:0;z-index:10050;background:rgba(10,25,17,.68);display:none;align-items:center;justify-content:center;padding:18px}
     .proposal-modal.show{display:flex}
-    .proposal-card{background:#fff;color:#203629;width:min(760px,100%);max-height:90vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 18px 60px #0005}
+    .proposal-card{background:#fff;color:#203629;width:min(1100px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 18px 60px #0005}
+    .proposal-layout{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);gap:22px;align-items:start}
+    .proposal-flow-panel{background:linear-gradient(160deg,#214b34,#356b46);color:#fff;border-radius:13px;padding:22px;position:sticky;top:0}
+    .proposal-flow-kicker{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#d8e8d7;margin-bottom:9px}
+    .proposal-flow-panel h3{font-size:21px;line-height:1.25;margin-bottom:9px;color:#fff}
+    .proposal-flow-intro{font-size:12px;line-height:1.65;color:#e1ecdf;margin-bottom:20px}
+    .proposal-flow-step{display:grid;grid-template-columns:39px minmax(0,1fr);gap:11px;padding:13px 0;border-top:1px solid #ffffff30}
+    .proposal-flow-number{font-size:19px;font-weight:800;color:#e8c875;line-height:1.2}
+    .proposal-flow-step strong{display:block;font-size:13px;color:#fff;margin-bottom:5px}
+    .proposal-flow-step p{font-size:11px;line-height:1.55;color:#e1ecdf}
+    .proposal-flow-foot{margin-top:13px;padding:11px;background:#ffffff14;border:1px solid #ffffff26;border-radius:8px;font-size:11px;line-height:1.6;color:#f2f5ed}
+    .proposal-form-panel{min-width:0}
     .proposal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
     .proposal-head h2{font-size:20px;color:#214b34}
     .proposal-close{border:0;background:#edf1ec;border-radius:8px;width:34px;height:34px;font-size:22px;cursor:pointer}
@@ -2064,7 +2075,8 @@
     .proposal-item textarea{width:100%;min-height:55px}
     .proposal-actions-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
     .proposal-status{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf1e9;font-size:11px;font-weight:700}
-    @media(max-width:650px){.proposal-grid{grid-template-columns:1fr}.proposal-field.full{grid-column:auto}.proposal-card{padding:16px}}
+    @media(max-width:760px){.proposal-layout{grid-template-columns:1fr;gap:16px}.proposal-flow-panel{position:static}.proposal-flow-panel h3{font-size:19px}.proposal-flow-step{padding:10px 0}}
+    @media(max-width:650px){.proposal-grid{grid-template-columns:1fr}.proposal-field.full{grid-column:auto}.proposal-card{padding:16px}.proposal-modal{padding:9px;align-items:flex-start}.proposal-flow-panel{padding:17px}}
 
 
         /* PETA KONTRIBUSI USER - TATA LETAK MENGACU INFO-MIRENG */
@@ -2928,24 +2940,50 @@
 
     <div class="proposal-modal" id="proposalModal" role="dialog" aria-modal="true" aria-labelledby="proposalTitle">
       <div class="proposal-card">
-        <div class="proposal-head"><h2 id="proposalTitle">Formulir Pengajuan Data</h2><button class="proposal-close" data-close="proposalModal" aria-label="Tutup">×</button></div>
-        <p class="proposal-note">Pengajuan tidak langsung ditampilkan pada peta. Admin akan memeriksa lokasi, kategori, sumber, dan keterangannya terlebih dahulu.</p>
-        <form id="proposalForm">
-          <div class="proposal-grid">
-            <div class="proposal-field"><label for="proposalName">Nama objek / data *</label><input id="proposalName" maxlength="120" required></div>
-            <div class="proposal-field"><label for="proposalType">Jenis data *</label><select id="proposalType" required><option value="">Pilih jenis data</option><option>Administrasi</option><option>Tutupan lahan</option><option>Persil</option><option>ZNT</option><option>Fasilitas umum</option><option>Lainnya</option></select></div>
-            <div class="proposal-field"><label for="proposalCategory">Kategori *</label><input id="proposalCategory" maxlength="100" required placeholder="Contoh: fasilitas kesehatan"></div>
-            <div class="proposal-field"><label for="proposalSource">Sumber data *</label><input id="proposalSource" maxlength="160" required placeholder="Contoh: survei lapangan"></div>
-            <div class="proposal-field"><label for="proposalLat">Latitude *</label><input id="proposalLat" type="number" step="any" min="-90" max="90" required></div>
-            <div class="proposal-field"><label for="proposalLng">Longitude *</label><input id="proposalLng" type="number" step="any" min="-180" max="180" required></div>
-            <div class="proposal-field full"><button class="proposal-secondary" id="useLocationBtn" type="button">◎ Gunakan lokasi saya</button></div>
-            <div class="proposal-field full"><label for="proposalAddress">Alamat / keterangan lokasi *</label><input id="proposalAddress" maxlength="220" required></div>
-            <div class="proposal-field full"><label for="proposalDescription">Deskripsi / alasan pengajuan *</label><textarea id="proposalDescription" maxlength="1500" required></textarea></div>
-          </div>
-          <p class="proposal-note">Dengan mengirim formulir, kamu menyatakan informasi yang diberikan benar dan dapat diperiksa oleh admin WEBGIS.</p>
-          <button class="proposal-primary" id="submitProposalBtn" type="submit">Kirim Pengajuan</button>
-          <p id="proposalMessage" class="proposal-message" aria-live="polite"></p>
-        </form>
+        <div class="proposal-layout">
+          <aside class="proposal-flow-panel" aria-label="Alur Data User">
+            <div class="proposal-flow-kicker">MEKANISME KONTRIBUSI</div>
+            <h3>Alur Data User</h3>
+            <p class="proposal-flow-intro">Setiap data dari user masuk sebagai data usulan. Admin akan mengecek kelengkapan atribut, lokasi, kategori, dan keterangan sebelum data disetujui.</p>
+            <div class="proposal-flow-step">
+              <div class="proposal-flow-number">01</div>
+              <div><strong>User mengisi data</strong><p>Nama objek, jenis data, kategori, lokasi, dan deskripsi.</p></div>
+            </div>
+            <div class="proposal-flow-step">
+              <div class="proposal-flow-number">02</div>
+              <div><strong>Status pending</strong><p>Data masuk ke daftar tunggu validasi admin.</p></div>
+            </div>
+            <div class="proposal-flow-step">
+              <div class="proposal-flow-number">03</div>
+              <div><strong>Admin memeriksa</strong><p>Admin memilih approved, revision, atau rejected.</p></div>
+            </div>
+            <div class="proposal-flow-step">
+              <div class="proposal-flow-number">04</div>
+              <div><strong>Data terkendali</strong><p>Hanya data yang layak yang dapat digunakan sebagai bahan WebGIS.</p></div>
+            </div>
+            <div class="proposal-flow-foot">Data yang Anda kirim belum langsung tampil di peta. Publikasi dilakukan setelah melalui pemeriksaan admin.</div>
+          </aside>
+          <section class="proposal-form-panel">
+            <div class="proposal-head"><h2 id="proposalTitle">Formulir Pengajuan Data</h2><button class="proposal-close" data-close="proposalModal" aria-label="Tutup">×</button></div>
+            <p class="proposal-note">Lengkapi informasi objek dan lokasi dengan benar. Admin akan memeriksa lokasi, kategori, sumber, dan keterangannya terlebih dahulu.</p>
+            <form id="proposalForm">
+              <div class="proposal-grid">
+                <div class="proposal-field"><label for="proposalName">Nama objek / data *</label><input id="proposalName" maxlength="120" required></div>
+                <div class="proposal-field"><label for="proposalType">Jenis data *</label><select id="proposalType" required><option value="">Pilih jenis data</option><option>Administrasi</option><option>Tutupan lahan</option><option>Persil</option><option>ZNT</option><option>Fasilitas umum</option><option>Lainnya</option></select></div>
+                <div class="proposal-field"><label for="proposalCategory">Kategori *</label><input id="proposalCategory" maxlength="100" required placeholder="Contoh: fasilitas kesehatan"></div>
+                <div class="proposal-field"><label for="proposalSource">Sumber data *</label><input id="proposalSource" maxlength="160" required placeholder="Contoh: survei lapangan"></div>
+                <div class="proposal-field"><label for="proposalLat">Latitude *</label><input id="proposalLat" type="number" step="any" min="-90" max="90" required></div>
+                <div class="proposal-field"><label for="proposalLng">Longitude *</label><input id="proposalLng" type="number" step="any" min="-180" max="180" required></div>
+                <div class="proposal-field full"><button class="proposal-secondary" id="useLocationBtn" type="button">◎ Gunakan lokasi saya</button></div>
+                <div class="proposal-field full"><label for="proposalAddress">Alamat / keterangan lokasi *</label><input id="proposalAddress" maxlength="220" required></div>
+                <div class="proposal-field full"><label for="proposalDescription">Deskripsi / alasan pengajuan *</label><textarea id="proposalDescription" maxlength="1500" required></textarea></div>
+              </div>
+              <p class="proposal-note">Dengan mengirim formulir, kamu menyatakan informasi yang diberikan benar dan dapat diperiksa oleh admin WEBGIS.</p>
+              <button class="proposal-primary" id="submitProposalBtn" type="submit">Kirim Pengajuan</button>
+              <p id="proposalMessage" class="proposal-message" aria-live="polite"></p>
+            </form>
+          </section>
+        </div>
       </div>
     </div>
 
