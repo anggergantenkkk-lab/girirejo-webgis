@@ -524,6 +524,69 @@
         .measurement-row strong { color:#285438; text-align:right; }
         .draw-hint { font-size:11px; color:#777; line-height:1.5; margin-top:10px; }
 
+        /* DAFTAR HASIL DIGITASI */
+        .digitasi-object-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 245px;
+            overflow-y: auto;
+            padding: 2px 3px 2px 0;
+        }
+        .digitasi-object-empty {
+            padding: 12px 10px;
+            border: 1px dashed #cbd8c9;
+            border-radius: 7px;
+            background: #f7faf6;
+            color: #7a867a;
+            font-size: 11px;
+            text-align: center;
+        }
+        .digitasi-object-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            padding: 8px;
+            border: 1px solid #d7e2d4;
+            border-radius: 7px;
+            background: #f5f8f2;
+        }
+        .digitasi-object-name {
+            flex: 1;
+            min-width: 0;
+            color: #294d34;
+            font-size: 12px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+        .digitasi-object-action {
+            flex: 0 0 29px;
+            width: 29px;
+            height: 29px;
+            border: 1px solid #cbd9c8;
+            border-radius: 6px;
+            background: #fff;
+            color: #285438;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .digitasi-object-action:hover {
+            background: #285438;
+            color: #fff;
+            border-color: #285438;
+        }
+        .digitasi-object-action.delete {
+            border-color: #e5c5c0;
+            color: #b42318;
+        }
+        .digitasi-object-action.delete:hover {
+            background: #b42318;
+            color: #fff;
+            border-color: #b42318;
+        }
+
         /* KURSOR TETAP DALAM MODE DIGITASI SELAMA ALAT GAMBAR AKTIF */
         #map.digitasi-cursor-active,
         #map.digitasi-cursor-active.leaflet-container,
@@ -2665,6 +2728,12 @@
                         <label>Jumlah Objek</label>
                         <div class="digitasi-count"><strong id="digitasiObjectCount">0</strong></div>
                     </div>
+                    <div class="digitasi-control digitasi-wide" id="digitasiObjectListSection">
+                        <label>Daftar Hasil Digitasi</label>
+                        <div id="digitasiObjectList" class="digitasi-object-list">
+                            <div class="digitasi-object-empty">Belum ada objek digitasi.</div>
+                        </div>
+                    </div>
                     <div class="digitasi-control digitasi-wide">
                         <label>Output Data</label>
                         <button type="button" class="digitasi-download-button" onclick="downloadShapefile()">↓ Download SHP (Shapefile)</button>
@@ -3858,6 +3927,7 @@
                 rectanglePreview = null;
                 const rectangle = L.polygon(corners, shapeOptions);
                 rectangle.isOrientedRectangle = true;
+                rectangle._digitasiType = 'rectangle';
                 drawnItems.addLayer(rectangle);
                 rectangle.on('click', function(){ showMeasurement(rectangle); });
                 stopRectangleDrawing();
@@ -3981,6 +4051,13 @@
             isDrawingMode = true;
             map.getContainer().classList.add('digitasi-cursor-active');
             suppressPopupUntil = Date.now() + 400;
+            if (event.layer instanceof L.Marker) {
+                event.layer._digitasiType = 'marker';
+            } else if (event.layer instanceof L.Polygon) {
+                event.layer._digitasiType = 'polygon';
+            } else if (event.layer instanceof L.Polyline) {
+                event.layer._digitasiType = 'polyline';
+            }
             drawnItems.addLayer(event.layer);
             updateDigitasiObjectCount();
             event.layer.on('click', function(){ showMeasurement(event.layer); });
@@ -4093,10 +4170,81 @@
             (basemaps[name] || basemaps.osm).addTo(map);
         }
 
+        function digitasiTypeLabel(layer) {
+            if (layer._digitasiType === 'rectangle' || layer.isOrientedRectangle || layer instanceof L.Rectangle) return 'Rectangle';
+            if (layer._digitasiType === 'marker' || layer instanceof L.Marker) return 'Titik';
+            if (layer._digitasiType === 'polyline' || (layer instanceof L.Polyline && !(layer instanceof L.Polygon))) return 'Polyline';
+            return 'Polygon';
+        }
+
+        function zoomToDigitasiObject(layer) {
+            if (!layer || !drawnItems.hasLayer(layer)) return;
+            if (layer instanceof L.Marker) {
+                map.setView(layer.getLatLng(), Math.max(map.getZoom(), 18), { animate: true });
+            } else if (typeof layer.getBounds === 'function') {
+                const bounds = layer.getBounds();
+                if (bounds && bounds.isValid()) map.fitBounds(bounds.pad(0.18), { maxZoom: 19, animate: true });
+            }
+            if (typeof layer.openPopup === 'function') layer.openPopup();
+            if (typeof showMeasurement === 'function') showMeasurement(layer);
+        }
+
+        function renderDigitasiObjectList() {
+            const list = document.getElementById('digitasiObjectList');
+            if (!list || !drawnItems) return;
+            const objects = drawnItems.getLayers();
+            if (!objects.length) {
+                list.innerHTML = '<div class="digitasi-object-empty">Belum ada objek digitasi.</div>';
+                return;
+            }
+
+            const counters = { Polygon: 0, Polyline: 0, Titik: 0, Rectangle: 0 };
+            list.innerHTML = '';
+            objects.forEach(function(layer) {
+                const type = digitasiTypeLabel(layer);
+                counters[type] = (counters[type] || 0) + 1;
+                const item = document.createElement('div');
+                item.className = 'digitasi-object-item';
+
+                const name = document.createElement('span');
+                name.className = 'digitasi-object-name';
+                name.textContent = type + ' ' + counters[type];
+
+                const zoomButton = document.createElement('button');
+                zoomButton.type = 'button';
+                zoomButton.className = 'digitasi-object-action';
+                zoomButton.title = 'Zoom ke ' + name.textContent;
+                zoomButton.setAttribute('aria-label', zoomButton.title);
+                zoomButton.textContent = '⌖';
+                zoomButton.addEventListener('click', function() { zoomToDigitasiObject(layer); });
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'digitasi-object-action delete';
+                deleteButton.title = 'Hapus ' + name.textContent;
+                deleteButton.setAttribute('aria-label', deleteButton.title);
+                deleteButton.textContent = '×';
+                deleteButton.addEventListener('click', function() {
+                    if (!drawnItems.hasLayer(layer)) return;
+                    drawnItems.removeLayer(layer);
+                    if (activeMeasurementLayer === layer) activeMeasurementLayer = null;
+                    updateDigitasiObjectCount();
+                    const result = document.getElementById('measurementResult');
+                    if (result) result.textContent = name.textContent + ' berhasil dihapus.';
+                });
+
+                item.appendChild(name);
+                item.appendChild(zoomButton);
+                item.appendChild(deleteButton);
+                list.appendChild(item);
+            });
+        }
+
         function updateDigitasiObjectCount() {
             const count = drawnItems ? drawnItems.getLayers().length : 0;
             const target = document.getElementById("digitasiObjectCount");
             if (target) target.textContent = count.toLocaleString("id-ID");
+            renderDigitasiObjectList();
         }
 
         function editDrawnObjects() {
