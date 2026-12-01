@@ -2616,6 +2616,45 @@
             znt: getZNTStyle
         };
 
+        // Efek hover untuk seluruh polygon: warna berubah sementara
+        // saat kursor diarahkan, lalu kembali ke warna asli saat kursor keluar.
+        function createPolygonHoverHandler(styleFunction) {
+            return function(feature, layer) {
+                if (!feature.geometry ||
+                    !["Polygon", "MultiPolygon"].includes(feature.geometry.type)) {
+                    return;
+                }
+
+                const originalStyle = styleFunction(feature);
+
+                layer.on({
+                    mouseover: function(event) {
+                        const target = event.target;
+                        target.setStyle({
+                            color: "#E65100",
+                            weight: 3,
+                            opacity: 1,
+                            fillColor: "#FFD54F",
+                            fillOpacity: 0.78
+                        });
+                        if (target.getElement()) {
+                            target.getElement().style.cursor = "pointer";
+                        }
+                        if (target.bringToFront) target.bringToFront();
+                    },
+                    mouseout: function(event) {
+                        event.target.setStyle(originalStyle);
+                    }
+                });
+
+                layer.on("add", function() {
+                    if (layer.getElement()) {
+                        layer.getElement().style.cursor = "pointer";
+                    }
+                });
+            };
+        }
+
         async function loadBaseLayer(layerKey) {
             const group = layers[layerKey];
             if (!group || group.getLayers().length > 0) return;
@@ -2623,6 +2662,7 @@
             const data = await getGeoJSONData(layerKey);
             const geojsonLayer = L.geoJSON(data, {
                 style: baseStyleFunctions[layerKey],
+                onEachFeature: createPolygonHoverHandler(baseStyleFunctions[layerKey]),
                 pane: "vectorPane"
             });
             group.addLayer(geojsonLayer);
@@ -2684,6 +2724,7 @@
 
             persilFeatureLayer = L.geoJSON(data, {
                 style: getPersilStyle,
+                onEachFeature: createPolygonHoverHandler(getPersilStyle),
                 pane: "overlayPane"
             });
 
