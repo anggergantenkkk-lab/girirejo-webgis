@@ -2454,7 +2454,7 @@
                             <button type="button" onclick="startDrawing('polygon')" title="Gambar polygon">⬠ Polygon</button>
                             <button type="button" onclick="startDrawing('polyline')" title="Gambar garis">／ Garis</button>
                             <button type="button" onclick="startDrawing('marker')" title="Gambar titik">● Titik</button>
-                            <button type="button" onclick="startDrawing('rectangle')" title="Gambar kotak">▭ Kotak</button>
+                            <button type="button" onclick="startDrawing('rectangle')" title="Gambar Rectangle dengan dua titik">▭ Rectangle</button>
                         </div>
                     </div>
                     <div class="digitasi-control digitasi-wide">
@@ -3563,8 +3563,81 @@
         let isDrawingMode = false;
         let suppressPopupUntil = 0;
 
+
+        // Rectangle dibuat dengan dua klik: sudut pertama dan sudut kedua.
+        let rectangleFirstCorner = null;
+        let rectanglePreview = null;
+        let rectangleClickHandler = null;
+        let rectangleMoveHandler = null;
+
+        function stopRectangleDrawing() {
+            if (rectangleClickHandler) map.off('click', rectangleClickHandler);
+            if (rectangleMoveHandler) map.off('mousemove', rectangleMoveHandler);
+            rectangleClickHandler = null;
+            rectangleMoveHandler = null;
+            rectangleFirstCorner = null;
+            if (rectanglePreview) {
+                map.removeLayer(rectanglePreview);
+                rectanglePreview = null;
+            }
+            isDrawingMode = false;
+        }
+
+        function startRectangleDrawing() {
+            stopRectangleDrawing();
+            const shapeOptions = {
+                color:'#d94b35',
+                weight:3,
+                fillColor:'#f0a34a',
+                fillOpacity:0.18
+            };
+
+            rectangleClickHandler = function(event) {
+                L.DomEvent.stop(event.originalEvent);
+                if (!rectangleFirstCorner) {
+                    rectangleFirstCorner = event.latlng;
+                    rectanglePreview = L.rectangle(
+                        L.latLngBounds(rectangleFirstCorner, rectangleFirstCorner),
+                        shapeOptions
+                    ).addTo(map);
+                    document.getElementById('measurementResult').textContent =
+                        'Sudut pertama sudah ditentukan. Gerakkan kursor, lalu klik titik sudut kedua untuk menyelesaikan Rectangle.';
+                    return;
+                }
+
+                const secondCorner = event.latlng;
+                const bounds = L.latLngBounds(rectangleFirstCorner, secondCorner);
+                if (bounds.getNorthEast().equals(bounds.getSouthWest())) return;
+
+                if (rectanglePreview) map.removeLayer(rectanglePreview);
+                rectanglePreview = null;
+                const rectangle = L.rectangle(bounds, shapeOptions);
+                drawnItems.addLayer(rectangle);
+                rectangle.on('click', function(){ showMeasurement(rectangle); });
+                stopRectangleDrawing();
+                suppressPopupUntil = Date.now() + 500;
+                updateDigitasiObjectCount();
+                showMeasurement(rectangle);
+            };
+
+            rectangleMoveHandler = function(event) {
+                if (!rectangleFirstCorner || !rectanglePreview) return;
+                rectanglePreview.setBounds(L.latLngBounds(rectangleFirstCorner, event.latlng));
+            };
+
+            map.on('click', rectangleClickHandler);
+            map.on('mousemove', rectangleMoveHandler);
+            isDrawingMode = true;
+            document.getElementById('measurementResult').textContent =
+                'Klik titik sudut pertama pada peta, gerakkan kursor untuk menentukan ukuran, lalu klik titik sudut kedua.';
+        }
+
         function startDrawing(type) {
-            if (activeDrawHandler) activeDrawHandler.disable();
+            if (activeDrawHandler) {
+                activeDrawHandler.disable();
+                activeDrawHandler = null;
+            }
+            if (rectangleClickHandler || rectangleMoveHandler) stopRectangleDrawing();
             isDrawingMode = true;
             const commonStyle = { shapeOptions: { color:'#d94b35', weight:3, fillColor:'#f0a34a', fillOpacity:0.18 } };
             if (type === 'polyline') {
@@ -3572,13 +3645,14 @@
             } else if (type === 'polygon') {
                 activeDrawHandler = new L.Draw.Polygon(map, Object.assign({}, commonStyle, { showArea:true, metric:true }));
             } else if (type === 'rectangle') {
-                activeDrawHandler = new L.Draw.Rectangle(map, commonStyle);
+                activeDrawHandler = null;
+                startRectangleDrawing();
+                return;
             } else if (type === 'marker') {
                 activeDrawHandler = new L.Draw.Marker(map);
             }
             if (activeDrawHandler) activeDrawHandler.enable();
         }
-
         function formatDistance(km) {
             return (km * 1000).toLocaleString('id-ID',{maximumFractionDigits:2}) + ' m';
         }
