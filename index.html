@@ -3356,29 +3356,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Muat shpjs lebih dahulu. shp-write 0.3.2 membutuhkan API JSZip 2.x,
-         sehingga JSZip 2.6.1 harus menjadi global terakhir sebelum shp-write. -->
+    <!-- Pembaca Shapefile dan penulis Shapefile menggunakan bundle terpisah.
+         Bundle ekspor @mapbox/shp-write memakai generateAsync() dan kompatibel JSZip 3. -->
+    <script src="https://cdn.jsdelivr.net/gh/vpcapanema/acidentes_infosiga_analise_exploratoria@7f461b45a9e7325a4e2cdcf3bcfef13aa8bd1de1/docs/assets/shpwrite.bundle.js"></script>
     <script src="https://unpkg.com/shpjs@latest/dist/shp.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.6.1/jszip.min.js"></script>
-    <script src="https://unpkg.com/shp-write@0.3.2/shpwrite.js"></script>
     <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
-    <script>
-        // Kompatibilitas shp-write lama dengan JSZip 3.x.
-        // shp-write 0.3.2 masih memanggil generate(), sedangkan JSZip 3
-        // menggantinya dengan generateAsync(). Alihkan pemanggilan lama
-        // ke API baru agar proses ZIP tetap dapat ditunggu dengan await.
-        (function () {
-            if (window.JSZip && window.JSZip.version &&
-                Number.parseInt(window.JSZip.version.split(".")[0], 10) >= 3 &&
-                window.JSZip.prototype &&
-                typeof window.JSZip.prototype.generateAsync === "function") {
-                window.JSZip.prototype.generate = function (options) {
-                    return this.generateAsync(options || { type: "blob" });
-                };
-            }
-        })();
-    </script>
-
     <script>
         // =========================================
         // HALAMAN PEMBUKA
