@@ -1046,6 +1046,7 @@
                     <option value="tutupan">Penggunaan Lahan</option>
                     <option value="persil">Bidang Tanah</option>
                     <option value="znt">ZNT</option>
+                    <option value="drawn">Hasil Digitasi</option>
                 </select>
             </div>
             <div class="digitasi-control digitasi-wide">
@@ -1069,14 +1070,7 @@
                 <div class="digitasi-count"><strong id="digitasiObjectCount">0</strong></div>
             </div>
             <div class="digitasi-control digitasi-wide">
-                <label for="digitasiOutputSelect">Output Data</label>
-                <select id="digitasiOutputSelect" class="digitasi-select">
-                    <option value="drawn">Hasil Digitasi</option>
-                    <option value="batas">Administrasi</option>
-                    <option value="tutupan">Penggunaan Lahan</option>
-                    <option value="persil">Bidang Tanah</option>
-                    <option value="znt">ZNT</option>
-                </select>
+                <label>Output Data</label>
                 <button type="button" class="digitasi-download-button" onclick="downloadShapefile()">↓ Download SHP (Shapefile)</button>
                 <small class="digitasi-note">Data akan diunduh dalam file ZIP berisi SHP, SHX, DBF, PRJ, dan komponen pendukung.</small>
             </div>
@@ -2069,7 +2063,7 @@
         }
 
         async function downloadShapefile() {
-            const selected = document.getElementById("digitasiOutputSelect").value;
+            const selected = document.getElementById("digitasiLayerSelect").value;
             try {
                 if (typeof shpwrite === "undefined" || !shpwrite.zip) {
                     throw new Error("Pustaka ekspor Shapefile belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.");
