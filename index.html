@@ -1490,13 +1490,11 @@
                     <option value="persil">Persil</option>
                     <option value="znt">Zona Nilai Tanah (ZNT)</option>
                 </select>
-                <label class="redesign-label" for="attributeFieldSelect">Pilih Kolom Atribut</label>
-                <select class="redesign-select" id="attributeFieldSelect"><option value="*">Semua Atribut</option></select>
-                <label class="redesign-label" for="attributeValueInput">Kata kunci / nilai atribut</label>
-                <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Pemakaman">
+                <label class="redesign-label" for="attributeValueInput">Jenis Tutupan Lahan / kata kunci</label>
+                <input class="redesign-input" type="text" id="attributeValueInput" placeholder="Contoh: Sawah, Pekarangan, Kebun Campuran">
                 <button class="redesign-action" onclick="searchFeatureByAttribute()">Cari Objek</button>
                 <button class="toolbar-button" style="width:100%;margin-top:7px;" onclick="clearAttributeSearch()">Hapus Hasil Pencarian</button>
-                <div id="attributeSearchStatus" aria-live="polite">Pilih layer dan kolom, lalu masukkan kata kunci atribut</div>
+                <div id="attributeSearchStatus" aria-live="polite">Masukkan nama jenis tutupan lahan atau kata kunci yang ingin dicari</div>
                 <p class="redesign-help">Pencarian membaca kolom atribut langsung dari data GeoJSON pada layer yang dipilih.</p>
             </section>
             <div class="redesign-footer">WEBGIS DESA GIRIREJO<br>Kecamatan Tegalrejo • Kabupaten Magelang</div>
@@ -3478,34 +3476,8 @@
             document.getElementById("attributeSearchStatus").textContent = "Hasil pencarian dibersihkan.";
         }
 
-        async function refreshAttributeFields() {
-            const key = document.getElementById("attributeLayerSelect").value;
-            const fieldSelect = document.getElementById("attributeFieldSelect");
-            fieldSelect.innerHTML = '<option value="*">Semua Atribut</option>';
-            try {
-                const data = await getGeoJSONData(key);
-                const fields = new Set();
-                data.features.forEach(function(feature) {
-                    Object.keys(feature.properties || {}).forEach(function(field) { fields.add(field); });
-                });
-                Array.from(fields).sort().forEach(function(field) {
-                    const option = document.createElement("option");
-                    option.value = field;
-                    option.textContent = formatFieldName(field);
-                    fieldSelect.appendChild(option);
-                });
-                document.getElementById("attributeSearchStatus").textContent =
-                    data.features.length.toLocaleString("id-ID") + " objek tersedia. Pilih kolom atribut untuk pencarian.";
-            } catch (error) {
-                document.getElementById("attributeSearchStatus").textContent = "Data layer gagal dibaca: " + error.message;
-            }
-        }
-
-        document.getElementById("attributeLayerSelect").addEventListener("change", refreshAttributeFields);
-
         async function searchFeatureByAttribute() {
             const key = document.getElementById("attributeLayerSelect").value;
-            const field = document.getElementById("attributeFieldSelect").value;
             const query = document.getElementById("attributeValueInput").value.trim().toLocaleLowerCase("id-ID");
             const status = document.getElementById("attributeSearchStatus");
             if (!query) { status.textContent = "Masukkan kata kunci atau nilai atribut terlebih dahulu."; return; }
@@ -3514,7 +3486,11 @@
                 const data = await getGeoJSONData(key);
                 const matches = data.features.filter(function(feature) {
                     const props = feature.properties || {};
-                    const values = field === "*" ? Object.values(props) : [props[field]];
+                    // Tutupan lahan dicari khusus berdasarkan atribut "jenis".
+                    // Layer Persil dan ZNT tetap dapat dicari melalui seluruh atributnya.
+                    const values = key === "tutupan"
+                        ? [props.jenis ?? props.JENIS]
+                        : Object.values(props);
                     return values.some(function(value) {
                         return value !== null && value !== undefined &&
                             String(value).toLocaleLowerCase("id-ID").includes(query);
@@ -3550,7 +3526,8 @@
                 } else if (bounds.isValid()) {
                     map.openPopup(createFeaturePopup(layerTitles[key],first,0), bounds.getCenter());
                 }
-                status.textContent = matches.length.toLocaleString("id-ID") + " objek ditemukan pada " + layerTitles[key] + ". Peta diarahkan ke hasil pencarian.";
+                status.textContent = matches.length.toLocaleString("id-ID") + " objek ditemukan pada " + layerTitles[key] +
+                    (key === "tutupan" ? " berdasarkan atribut jenis." : " berdasarkan atribut data.") + " Peta diarahkan ke hasil pencarian.";
             } catch (error) {
                 console.error("Pencarian atribut gagal:", error);
                 status.textContent = "Pencarian gagal: " + error.message;
@@ -3575,7 +3552,6 @@
             }
         }
 
-        refreshAttributeFields();
 
 
         // =========================================
