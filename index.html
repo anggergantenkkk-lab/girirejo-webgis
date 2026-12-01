@@ -2095,6 +2095,22 @@
         .approved-map-status{font-size:12px;color:#647064;line-height:1.6;margin-top:10px}
         .approved-marker{background:#d9a441;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 7px #3338;width:17px;height:17px}
         @media(max-width:650px){.approved-summary-grid{grid-template-columns:1fr 1fr}.approved-filter-grid{grid-template-columns:1fr}#approvedContributionMap{height:350px}.approved-summary-card strong{font-size:23px}.approved-point-list{grid-template-columns:1fr}.approved-map-heading{font-size:19px}}
+        /* TOMBOL DAN MODAL PETA KONTRIBUSI USER */
+        .main-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+        .toolbar-contribution-button{margin-left:auto;border:1px solid #8c7040;background:linear-gradient(135deg,#285438,#39734a);color:#fff7df;border-radius:8px;padding:10px 15px;font:800 12px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:.2px;cursor:pointer;box-shadow:0 2px 6px rgba(28,62,37,.18);white-space:nowrap}
+        .toolbar-contribution-button:hover{background:linear-gradient(135deg,#1d442d,#2d6340);transform:translateY(-1px)}
+        .approved-contribution-overlay{display:none;position:fixed;inset:0;z-index:6500;background:rgba(10,25,16,.72);padding:18px;align-items:center;justify-content:center}
+        .approved-contribution-overlay.show{display:flex}
+        .approved-contribution-dialog{width:min(1100px,100%);height:min(92vh,100%);display:flex;flex-direction:column;background:#e8efdf;border:1px solid #b9cba9;border-radius:13px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.38)}
+        .approved-contribution-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 23px;background:linear-gradient(105deg,#123724,#376b43);color:#fff}
+        .approved-contribution-dialog-header .approved-kicker{color:#e1c982;margin-bottom:4px}
+        .approved-contribution-dialog-header h2{font-size:21px;color:#fff6df;margin:0 0 3px}
+        .approved-contribution-dialog-header p{font-size:12px;color:#dce9dd}
+        .approved-contribution-close{flex:0 0 38px;width:38px;height:38px;border:0;border-radius:50%;background:#f0d18a;color:#23432d;font-size:27px;line-height:1;cursor:pointer}
+        .approved-contribution-dialog-content{overflow-y:auto;padding:18px 22px;min-height:0}
+        #approvedContributionSection{margin:0}
+        @media(max-width:700px){.main-toolbar{gap:6px;padding:7px}.toolbar-contribution-button{margin-left:auto;padding:9px 10px;font-size:11px}.approved-contribution-overlay{padding:7px}.approved-contribution-dialog{height:96vh}.approved-contribution-dialog-header{padding:13px 15px}.approved-contribution-dialog-content{padding:12px}.approved-contribution-dialog-header h2{font-size:18px}}
+        @media(max-width:430px){.toolbar-contribution-button{width:100%;margin-left:0}.main-toolbar{align-items:stretch}.main-toolbar .toolbar-group{flex:1 1 auto}}
 
 </style>
 </head>
@@ -2171,6 +2187,7 @@
         <div class="toolbar-group">
             <button class="digitasi-main-button" id="digitasiPanelToggle" type="button" onclick="toggleDigitasiPanel()" aria-expanded="false">✎ Digitasi &amp; Download</button>
         </div>
+        <button class="toolbar-contribution-button" id="openApprovedContributionBtn" type="button" aria-haspopup="dialog" aria-controls="approvedContributionOverlay">📍 Data Kontribusi User</button>
     </nav>
 
 
@@ -2815,6 +2832,30 @@
 
                 </div>
 
+
+
+            </div>
+
+            <div class="profile-footer">
+                WEBGIS DESA GIRIREJO • KECAMATAN TEGALREJO • KABUPATEN MAGELANG
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- MODAL PETA KONTRIBUSI USER -->
+    <div id="approvedContributionOverlay" class="approved-contribution-overlay" role="dialog" aria-modal="true" aria-labelledby="approvedContributionTitle">
+        <div class="approved-contribution-dialog">
+            <div class="approved-contribution-dialog-header">
+                <div>
+                    <div class="approved-kicker">WEBGIS GIRIREJO · PETA KONTRIBUSI USER</div>
+                    <h2 id="approvedContributionTitle">Data Kontribusi User</h2>
+                    <p>Data approved · Basemap citra satelit</p>
+                </div>
+                <button type="button" class="approved-contribution-close" id="closeApprovedContributionBtn" aria-label="Tutup peta kontribusi">×</button>
+            </div>
+            <div class="approved-contribution-dialog-content">
                 <!-- DATA KONTRIBUSI USER -->
                 <section class="profile-section" id="approvedContributionSection">
                     <div class="approved-kicker">WEBGIS GIRIREJO · PETA KONTRIBUSI USER</div>
@@ -2848,16 +2889,9 @@
                     <p class="approved-map-status" id="approvedMapStatus" aria-live="polite">Memuat data kontribusi yang telah disetujui admin...</p>
                     <p class="approved-map-note"><strong>Catatan:</strong> peta ini terpisah dari peta utama. Data akan muncul sebagai titik setelah user mengirim usulan dan admin memberi status <strong>disetujui</strong>.</p>
                 </section>
-
             </div>
-
-            <div class="profile-footer">
-                WEBGIS DESA GIRIREJO • KECAMATAN TEGALREJO • KABUPATEN MAGELANG
-            </div>
-
         </div>
     </div>
-
 
     <!-- MODAL AKUN, PENGAJUAN, DAN VALIDASI -->
 
@@ -5667,7 +5701,22 @@
           el("approvedMapStatus").textContent="Data kontribusi belum dapat dimuat: "+(error.code||error.message)+". Periksa koneksi dan Firestore Rules.";
         }
       }
-      window.addEventListener("profileopened",()=>loadApprovedContributionData(true));
+      el("openApprovedContributionBtn").addEventListener("click",()=>{
+        el("approvedContributionOverlay").classList.add("show");
+        document.body.style.overflow="hidden";
+        setTimeout(()=>loadApprovedContributionData(true),120);
+      });
+      function closeApprovedContributionModal(){
+        el("approvedContributionOverlay").classList.remove("show");
+        document.body.style.overflow="hidden";
+      }
+      el("closeApprovedContributionBtn").addEventListener("click",closeApprovedContributionModal);
+      el("approvedContributionOverlay").addEventListener("click",event=>{
+        if(event.target===el("approvedContributionOverlay"))closeApprovedContributionModal();
+      });
+      document.addEventListener("keydown",event=>{
+        if(event.key==="Escape"&&el("approvedContributionOverlay").classList.contains("show"))closeApprovedContributionModal();
+      });
       el("approvedTypeFilter").addEventListener("change",renderApprovedContributionMarkers);
       el("approvedKeyword").addEventListener("input",renderApprovedContributionMarkers);
       el("approvedZoomAll").addEventListener("click",()=>{
