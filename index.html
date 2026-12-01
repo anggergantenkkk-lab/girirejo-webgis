@@ -2547,25 +2547,24 @@
             const properties = feature.properties || {};
             let entries = Object.entries(properties);
 
-            // Format khusus atribut Tutupan Lahan.
-            const normalizedLayerTitle = String(layerTitle || "")
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, "");
+            // Deteksi berdasarkan nama kolom GeoJSON agar tetap berlaku
+            // walaupun judul layer yang dikirim berbeda format.
+            const normalizeField = function(name) {
+                return String(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+            };
+            const hasLandcoverFields = entries.some(function(entry) {
+                return normalizeField(entry[0]) === "luasm2";
+            }) && entries.some(function(entry) {
+                return normalizeField(entry[0]) === "luasha";
+            });
 
-            if (normalizedLayerTitle.includes("tutupanlahan")) {
+            if (hasLandcoverFields) {
                 entries = entries.reduce(function(result, entry) {
-                    const originalName = String(entry[0]);
-                    const normalizedName = originalName
-                        .toLowerCase()
-                        .replace(/[^a-z0-9]/g, "");
-                    let displayName = originalName;
+                    const normalizedName = normalizeField(entry[0]);
+                    let displayName = entry[0];
                     let displayValue = entry[1];
 
-                    // Hilangkan kolom luas dalam meter persegi.
-                    if (normalizedName === "luasm2") {
-                        return result;
-                    }
-
+                    if (normalizedName === "luasm2") return result;
                     if (normalizedName === "pl") {
                         displayName = "Penggunaan Lahan";
                     } else if (normalizedName === "jenisbang") {
