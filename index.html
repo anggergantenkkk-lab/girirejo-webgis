@@ -5637,7 +5637,7 @@
           el("approvedMapStatus").textContent="Data kontribusi belum dapat dimuat: "+(error.code||error.message)+". Periksa koneksi dan Firestore Rules.";
         }
       }
-      window.addEventListener("profileopened",()=>loadApprovedContributionData());
+      window.addEventListener("profileopened",()=>loadApprovedContributionData(true));
       el("approvedTypeFilter").addEventListener("change",renderApprovedContributionMarkers);
       el("approvedKeyword").addEventListener("input",renderApprovedContributionMarkers);
       el("approvedZoomAll").addEventListener("click",()=>{
