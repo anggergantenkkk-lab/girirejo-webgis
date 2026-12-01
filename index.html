@@ -3362,6 +3362,22 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/2.6.1/jszip.min.js"></script>
     <script src="https://unpkg.com/shp-write@0.3.2/shpwrite.js"></script>
     <script src="https://unpkg.com/@tmcw/togeojson@5.8.1/dist/togeojson.umd.js"></script>
+    <script>
+        // Kompatibilitas shp-write lama dengan JSZip 3.x.
+        // shp-write 0.3.2 masih memanggil generate(), sedangkan JSZip 3
+        // menggantinya dengan generateAsync(). Alihkan pemanggilan lama
+        // ke API baru agar proses ZIP tetap dapat ditunggu dengan await.
+        (function () {
+            if (window.JSZip && window.JSZip.version &&
+                Number.parseInt(window.JSZip.version.split(".")[0], 10) >= 3 &&
+                window.JSZip.prototype &&
+                typeof window.JSZip.prototype.generateAsync === "function") {
+                window.JSZip.prototype.generate = function (options) {
+                    return this.generateAsync(options || { type: "blob" });
+                };
+            }
+        })();
+    </script>
 
     <script>
         // =========================================
