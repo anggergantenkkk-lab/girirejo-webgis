@@ -2721,6 +2721,7 @@
                         <label>Kelola Objek</label>
                         <div class="digitasi-actions">
                             <button type="button" onclick="editDrawnObjects()">✎ Edit Objek</button>
+                            <button type="button" onclick="stopDigitasiEditing()">✋ Stop Editing</button>
                             <button type="button" class="digitasi-danger" onclick="clearDrawings()">⌫ Hapus Semua Objek</button>
                         </div>
                     </div>
@@ -3819,6 +3820,7 @@
         const drawnItems = new L.FeatureGroup();
         map.addLayer(drawnItems);
         let activeDrawHandler = null;
+        let activeEditHandler = null;
         let activeMeasurementLayer = null;
         let isDrawingMode = false;
         let suppressPopupUntil = 0;
@@ -4096,6 +4098,7 @@
             updateDigitasiObjectCount();
             document.getElementById('measurementResult').textContent = 'Semua gambar telah dihapus.';
             if (activeDrawHandler) { activeDrawHandler.disable(); activeDrawHandler = null; }
+            if (activeEditHandler) { activeEditHandler.disable(); activeEditHandler = null; }
             isDrawingMode = false;
             map.getContainer().classList.remove('digitasi-cursor-active');
         }
@@ -4252,14 +4255,44 @@
                 alert("Belum ada objek digitasi yang dapat diedit.");
                 return;
             }
-            if (activeDrawHandler) activeDrawHandler.disable();
-            const editHandler = new L.EditToolbar.Edit(map, { featureGroup: drawnItems });
-            editHandler.enable();
+            if (activeDrawHandler) {
+                activeDrawHandler.disable();
+                activeDrawHandler = null;
+            }
+            if (rectangleClickHandler || rectangleMoveHandler) stopRectangleDrawing();
+            if (activeEditHandler) activeEditHandler.disable();
+            activeEditHandler = new L.EditToolbar.Edit(map, { featureGroup: drawnItems });
+            activeEditHandler.enable();
             isDrawingMode = true;
+            map.getContainer().classList.add('digitasi-cursor-active');
             map.once(L.Draw.Event.EDITSTOP, function() {
+                activeEditHandler = null;
                 isDrawingMode = false;
+                map.getContainer().classList.remove('digitasi-cursor-active');
                 updateDigitasiObjectCount();
             });
+        }
+
+        function stopDigitasiEditing() {
+            if (activeDrawHandler) {
+                activeDrawHandler.disable();
+                activeDrawHandler = null;
+            }
+            if (rectangleClickHandler || rectangleMoveHandler) stopRectangleDrawing();
+            if (activeEditHandler) {
+                const handler = activeEditHandler;
+                activeEditHandler = null;
+                handler.disable();
+            }
+            isDrawingMode = false;
+            map.getContainer().classList.remove('digitasi-cursor-active');
+            document.querySelectorAll('#digitasiDownloadPanel .digitasi-shapes button').forEach(function(button) {
+                button.classList.remove('is-selected');
+                button.setAttribute('aria-pressed', 'false');
+            });
+            if (map.dragging) map.dragging.enable();
+            const result = document.getElementById('measurementResult');
+            if (result) result.textContent = 'Mode digitasi dihentikan. Kursor tangan aktif kembali untuk menggeser peta.';
         }
 
         async function downloadShapefile() {
