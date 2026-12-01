@@ -4072,23 +4072,19 @@
                     throw new Error("Pustaka ekspor Shapefile belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.");
                 }
 
-                let data;
                 let fileBase;
                 if (selected === "drawn") {
                     if (!drawnItems.getLayers().length) {
                         alert("Belum ada hasil digitasi untuk diunduh.");
                         return;
                     }
-                    data = drawnItems.toGeoJSON();
                     fileBase = "hasil_digitasi_girirejo";
                 } else {
-                    data = await getGeoJSONData(selected);
                     fileBase = "girirejo_" + selected;
                 }
 
-                // Tampilkan dialog Simpan Sebagai agar pengguna dapat memilih
-                // folder/lokasi dan mengganti nama file ZIP sesuai keinginan.
-                // showSaveFilePicker tersedia pada browser yang mendukung File System Access API.
+                // Buka dialog Simpan Sebagai selagi klik pengguna masih aktif.
+                // Pengguna dapat memilih folder dan mengubah nama file ZIP.
                 let saveHandle = null;
                 if (typeof window.showSaveFilePicker === "function") {
                     try {
@@ -4101,9 +4097,15 @@
                         });
                     } catch (pickerError) {
                         if (pickerError && pickerError.name === "AbortError") return;
-                        // Jika dialog tidak didukung/ditolak browser, gunakan unduhan standar.
                         console.warn("Dialog Simpan Sebagai tidak tersedia, memakai unduhan standar:", pickerError);
                     }
+                }
+
+                let data;
+                if (selected === "drawn") {
+                    data = drawnItems.toGeoJSON();
+                } else {
+                    data = await getGeoJSONData(selected);
                 }
 
                 const blob = await shpwrite.zip(data, {
@@ -4118,7 +4120,7 @@
                     await writable.close();
                     alert("Shapefile berhasil disimpan pada lokasi yang Anda pilih.");
                 } else {
-                    // Fallback untuk browser yang belum mendukung dialog pilih lokasi.
+                    // Fallback untuk browser yang belum mendukung dialog Simpan Sebagai.
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement("a");
                     link.href = url;
