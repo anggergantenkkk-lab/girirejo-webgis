@@ -1531,7 +1531,7 @@
 
                 <select id="basemapSelect">
                     <option value="osm">OpenStreetMap</option>
-                    <option value="satellite">Citra Satelit</option>
+                    <option value="satellite" selected>Citra Satelit (Esri World Imagery)</option>
                     <option value="terrain">Terrain</option>
                 </select>
             </div>
@@ -1540,7 +1540,7 @@
                 <div class="panel-title">Kontrol Layer</div>
 
                 <div class="layer-item">
-                    <input type="checkbox" id="batas" checked>
+                    <input type="checkbox" id="batas">
                     <label for="batas">Batas Administrasi Desa</label>
                 </div>
 
@@ -1550,7 +1550,7 @@
                 </div>
 
                 <div class="layer-item">
-                    <input type="checkbox" id="znt" checked>
+                    <input type="checkbox" id="znt">
                     <label for="znt">Zona Nilai Tanah (ZNT)</label>
                 </div>
 
@@ -1740,7 +1740,7 @@
             </div>
             <div class="redesign-layer">
                 <div class="redesign-layer-head">
-                    <input type="checkbox" id="view-znt" checked>
+                    <input type="checkbox" id="view-znt">
                     <label for="view-znt">Zona Nilai Tanah (ZNT)</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-znt',this)">Lihat Legenda</button>
                 </div>
@@ -2417,7 +2417,8 @@
             )
         };
 
-        basemaps.osm.addTo(map);
+        // Tampilan awal menggunakan citra satelit Esri World Imagery.
+        basemaps.satellite.addTo(map);
 
         function closeToolPanels() {
             const ids = ["searchToolsContent","measureToolsPanel","digitasiDownloadPanel"];
@@ -2683,12 +2684,12 @@
         // LAYER AWAL
         // =========================================
 
-        layers.batas.addTo(map);
+        // Saat pertama dibuka, hanya layer Tutupan Lahan yang aktif.
+        // Batas administrasi dan ZNT tetap tersedia melalui kontrol layer.
         layers.tutupan.addTo(map);
-        layers.znt.addTo(map);
 
-        // Muat tiga layer utama dari file GeoJSON lokal repository.
-        ["batas", "tutupan", "znt"].forEach(function(key) {
+        // Muat hanya Tutupan Lahan pada tampilan awal.
+        ["tutupan"].forEach(function(key) {
             loadBaseLayer(key).catch(function(error) {
                 console.error("Gagal memuat " + layerTitles[key] + ":", error);
                 alert("Layer " + layerTitles[key] + " gagal dimuat. Pastikan file tersedia di folder data/.\n\n" + error.message);
