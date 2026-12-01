@@ -964,6 +964,11 @@
         .redesign-layer-head { display:flex; align-items:center; gap:8px; }
         .redesign-layer-head input { width:16px; height:16px; accent-color:#285438; }
         .redesign-layer-head label { flex:1; font-size:12px; font-weight:700; color:#344438; cursor:pointer; }
+        .zoom-layer-button {
+            border:1px solid #cbdcc8; color:#285438; background:#f4f8f2; border-radius:7px;
+            padding:6px 8px; font-size:10px; font-weight:700; cursor:pointer; white-space:nowrap;
+        }
+        .zoom-layer-button:hover { background:#e5efe2; }
         .legend-toggle {
             border:1px solid #d7e1d5; color:#285438; background:#f7faf6; border-radius:4px;
             padding:5px 7px; font-size:10px; cursor:pointer;
@@ -1767,12 +1772,14 @@
                 <div class="redesign-help">KML dapat dipilih satu file. File .shp dapat dipilih sendiri untuk menampilkan geometri. Untuk menampilkan atribut, sertakan file .dbf; sertakan .prj agar sistem koordinat terbaca tepat (terutama jika bukan EPSG:4326).</div>
                 <div id="customLayerStatus" class="redesign-help" role="status" aria-live="polite"></div>
                 <div id="customLayerList"></div>
-      
+            </div>
+
             <div class="redesign-layer">
                 <div class="redesign-layer-head">
                     <input type="checkbox" id="view-tutupan" checked>
                     <label for="view-tutupan">Tutupan Lahan</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-tutupan',this)">Lihat Legenda</button>
+                    <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('tutupan')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-tutupan">Transparansi</label>
                 <input class="redesign-opacity" id="opacity-tutupan" type="range" min="0" max="100" value="100" oninput="setOpacity('tutupan',this.value);document.getElementById('opacity-value-tutupan').textContent=this.value+'%'">
@@ -1801,6 +1808,7 @@
                     <input type="checkbox" id="view-persil">
                     <label for="view-persil">Persil</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-persil',this)">Lihat Legenda</button>
+                    <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('persil')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-persil">Transparansi</label>
                 <input class="redesign-opacity" id="opacity-persil" type="range" min="0" max="100" value="85" oninput="setOpacity('persil',this.value);document.getElementById('opacity-value-persil').textContent=this.value+'%'">
@@ -1815,6 +1823,7 @@
                     <input type="checkbox" id="view-znt">
                     <label for="view-znt">Zona Nilai Tanah (ZNT)</label>
                     <button class="legend-toggle" onclick="toggleRedesignLegend('legend-znt',this)">Lihat Legenda</button>
+                    <button class="zoom-layer-button" type="button" onclick="zoomToBaseLayer('znt')">Zoom</button>
                 </div>
                 <label class="redesign-label" for="opacity-znt">Transparansi</label>
                 <input class="redesign-opacity" id="opacity-znt" type="range" min="0" max="100" value="85" oninput="setOpacity('znt',this.value);document.getElementById('opacity-value-znt').textContent=this.value+'%'">
@@ -4202,6 +4211,28 @@
             }
         }
 
+        async function zoomToBaseLayer(layerKey) {
+            try {
+                if (layerKey === "persil") {
+                    await showPersilLayer();
+                } else {
+                    await loadBaseLayer(layerKey);
+                }
+                const target = layerKey === "persil" ? persilFeatureLayer : layers[layerKey];
+                if (!target || typeof target.getBounds !== "function") {
+                    throw new Error("Batas layer belum tersedia.");
+                }
+                const bounds = target.getBounds();
+                if (!bounds || !bounds.isValid()) {
+                    throw new Error("Layer belum memiliki geometri yang dapat dizoom.");
+                }
+                map.fitBounds(bounds.pad(0.08), {maxZoom:19, animate:true});
+            } catch (error) {
+                console.error("Gagal zoom ke layer " + layerKey + ":", error);
+                alert("Tidak dapat melakukan Zoom to Layer: " + error.message);
+            }
+        }
+
         function renderCustomLayerList() {
             const container = document.getElementById("customLayerList");
             if (!container) return;
@@ -4216,9 +4247,24 @@
                         '<input type="checkbox" checked onchange="toggleCustomLayer(\'' + item.id + '\',this.checked)" aria-label="Tampilkan layer">' +
                         '<span style="width:11px;height:11px;border-radius:50%;background:' + item.color + ';flex-shrink:0"></span>' +
                         '<label style="overflow-wrap:anywhere">' + escapeHTML(item.name) + ' <small>(' + item.count + ')</small></label>' +
+                        '<button type="button" class="zoom-layer-button" title="Zoom ke layer" onclick="zoomToCustomLayer(\'' + item.id + '\')">Zoom</button>' +
                         '<button type="button" class="custom-layer-delete" title="Hapus layer" aria-label="Hapus layer ' + escapeHTML(item.name) + '" onclick="removeCustomLayer(\'' + item.id + '\')">×</button>' +
                         '</div></div>';
                 }).join("");
+        }
+
+        function zoomToCustomLayer(id) {
+            const item = customMapLayers.find(function(layer) { return layer.id === id; });
+            if (!item) return;
+            const bounds = item.layer.getBounds();
+            if (bounds && bounds.isValid()) {
+                if (!map.hasLayer(item.layer)) item.layer.addTo(map);
+                const checkbox = document.querySelector('#customLayerList input[onchange*="' + id + '"]');
+                if (checkbox) checkbox.checked = true;
+                map.fitBounds(bounds.pad(0.08), {maxZoom:19, animate:true});
+            } else {
+                alert("Layer ini tidak memiliki batas geometri yang dapat dizoom.");
+            }
         }
 
         function toggleCustomLayer(id, visible) {
