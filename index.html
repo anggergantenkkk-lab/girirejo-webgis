@@ -2762,6 +2762,10 @@
             const customItem = customId ? customMapLayers.find(function(item){return item.id===customId;}) : null;
             const saved = customItem ? (customItem.symbolOverride || {}) : getSymbolOverride(layerKey);
             const values = Object.assign(defaultSymbolValues(layerKey), saved);
+            if (customItem && !saved.fillColor) {
+                values.fillColor = customItem.color;
+                values.strokeColor = customItem.color;
+            }
             document.getElementById("symbolSettingsTitle").textContent = "Simbologi: " + (customItem ? customItem.name : (layerTitles[layerKey] || layerKey));
             document.getElementById("symbolFillColor").value = values.fillColor;
             document.getElementById("symbolStrokeColor").value = values.strokeColor;
@@ -2805,7 +2809,12 @@
             if (!activeSymbolLayerKey) return;
             if (activeCustomSymbolId) {
                 const item = customMapLayers.find(function(layer){return layer.id===activeCustomSymbolId;});
-                if (item) { item.symbolOverride = null; item.layer.setStyle(item.color); }
+                if (item) {
+                    item.symbolOverride = null;
+                    item.layer.setStyle(function() {
+                        return {color:item.color, weight:2, opacity:0.95, fillColor:item.color, fillOpacity:0.28};
+                    });
+                }
             } else {
                 delete symbolOverrides[activeSymbolLayerKey];
                 try { localStorage.setItem("girirejoSymbolOverrides", JSON.stringify(symbolOverrides)); } catch (error) {}
