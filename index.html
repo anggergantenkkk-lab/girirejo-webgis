@@ -3761,12 +3761,7 @@
 
             rectangleMoveHandler = function(event) {
                 if (!rectangleFirstCorner) return;
-                if (!rectangleSecondCorner) {
-                    if (rectanglePreview && rectanglePreview.setLatLng) {
-                        rectanglePreview.setLatLng(event.latlng);
-                    }
-                    return;
-                }
+                if (!rectangleSecondCorner) return;
                 const corners = getOrientedRectangleCorners(
                     rectangleFirstCorner, rectangleSecondCorner, event.latlng
                 );
@@ -3832,7 +3827,13 @@
                 html += measurementRow('Jenis objek', (layer instanceof L.Rectangle || layer.isOrientedRectangle) ? 'Rectangle' : 'Polygon');
                 html += measurementRow('Luas bidang',formatArea(area));
                 html += measurementRow('Keliling',formatDistance(perimeter));
-                if (layer instanceof L.Rectangle) {
+                if (layer.isOrientedRectangle) {
+                    const corners = layer.getLatLngs()[0];
+                    const sideOne = turf.distance([corners[0].lng,corners[0].lat],[corners[1].lng,corners[1].lat],{units:'kilometers'});
+                    const sideTwo = turf.distance([corners[1].lng,corners[1].lat],[corners[2].lng,corners[2].lat],{units:'kilometers'});
+                    html += measurementRow('Sisi pertama',formatDistance(sideOne));
+                    html += measurementRow('Sisi kedua',formatDistance(sideTwo));
+                } else if (layer instanceof L.Rectangle) {
                     const bounds = layer.getBounds();
                     const north = turf.distance([bounds.getWest(),bounds.getNorth()],[bounds.getEast(),bounds.getNorth()],{units:'kilometers'});
                     const west = turf.distance([bounds.getWest(),bounds.getNorth()],[bounds.getWest(),bounds.getSouth()],{units:'kilometers'});
