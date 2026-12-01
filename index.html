@@ -4086,19 +4086,48 @@
                     fileBase = "girirejo_" + selected;
                 }
 
+                // Tampilkan dialog Simpan Sebagai agar pengguna dapat memilih
+                // folder/lokasi dan mengganti nama file ZIP sesuai keinginan.
+                // showSaveFilePicker tersedia pada browser yang mendukung File System Access API.
+                let saveHandle = null;
+                if (typeof window.showSaveFilePicker === "function") {
+                    try {
+                        saveHandle = await window.showSaveFilePicker({
+                            suggestedName: fileBase + ".zip",
+                            types: [{
+                                description: "Arsip Shapefile (ZIP)",
+                                accept: { "application/zip": [".zip"] }
+                            }]
+                        });
+                    } catch (pickerError) {
+                        if (pickerError && pickerError.name === "AbortError") return;
+                        // Jika dialog tidak didukung/ditolak browser, gunakan unduhan standar.
+                        console.warn("Dialog Simpan Sebagai tidak tersedia, memakai unduhan standar:", pickerError);
+                    }
+                }
+
                 const blob = await shpwrite.zip(data, {
                     folder: fileBase,
                     filename: fileBase,
                     outputType: "blob"
                 });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = fileBase + ".zip";
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+
+                if (saveHandle) {
+                    const writable = await saveHandle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+                    alert("Shapefile berhasil disimpan pada lokasi yang Anda pilih.");
+                } else {
+                    // Fallback untuk browser yang belum mendukung dialog pilih lokasi.
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = fileBase + ".zip";
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+                }
             } catch (error) {
                 console.error("Ekspor Shapefile gagal:", error);
                 alert("Shapefile gagal dibuat: " + error.message);
