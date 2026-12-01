@@ -1787,6 +1787,121 @@
             }
         }
 
+    
+        /* KONSEP 1: FOREST GREEN - TROPICAL GEOGRAPHIC DASHBOARD */
+        :root {
+            --forest-950: #102f23;
+            --forest-900: #174631;
+            --forest-800: #205a3d;
+            --forest-700: #347b52;
+            --sage-100: #dcebd8;
+            --sage-200: #bfd5b9;
+            --gold: #d9ad55;
+            --terracotta: #b96849;
+        }
+        body { background: #cbdcc9; }
+        header {
+            background: linear-gradient(110deg, #102f23 0%, #194b33 55%, #2d7048 100%);
+            box-shadow: 0 4px 16px rgba(15,48,31,.22);
+            border-bottom: 3px solid #d9ad55;
+        }
+        #sidebar {
+            background: linear-gradient(180deg, #cbdcc8 0%, #dce9d7 48%, #c5d9c1 100%);
+            border-right: 1px solid #a9c3a5;
+        }
+        .sidebar-tabs {
+            background: #c8dac5;
+            border-bottom: 1px solid #a9c3a5;
+        }
+        .sidebar-tab {
+            background: #b9d0b5;
+            border-color: #a9c3a5;
+            color: #294b35;
+            font-weight: 700;
+        }
+        .sidebar-tab.active {
+            background: linear-gradient(135deg, #1b5638, #3b8054);
+            color: #fff;
+            border-color: #1b5638;
+            box-shadow: 0 3px 9px rgba(25,79,49,.2);
+        }
+        .panel, .panel:nth-of-type(odd) {
+            background: linear-gradient(145deg, #e5efe1, #d5e5d1);
+            border: 1px solid #b8cfb3;
+            box-shadow: 0 5px 15px rgba(35,76,46,.09);
+        }
+        .panel-title, .profile-section-title {
+            color: #194c32;
+            border-bottom-color: #a9c9a4;
+        }
+        .search-button, .zoom-layer-button {
+            background: linear-gradient(135deg, #205d3e, #43865a);
+            border-color: #205d3e;
+            color: #fff;
+        }
+        .search-button:hover, .zoom-layer-button:hover {
+            background: linear-gradient(135deg, #17472f, #34734b);
+        }
+        .draw-tool-button, .redesign-layer {
+            background: linear-gradient(135deg, #dcebd8, #cbdec6);
+            border-color: #aec9a9;
+        }
+        .draw-tool-button { color: #205238; }
+        .layer-item:hover, .legend-item:hover {
+            background: rgba(65,126,77,.13);
+            border-radius: 8px;
+        }
+        .measurement-box {
+            background: linear-gradient(120deg, #d9ead5, #c4ddbf);
+            border-left-color: #43865a;
+        }
+        .profile-container, .profile-content {
+            background: linear-gradient(145deg, #e1ecdd, #cfdfca);
+        }
+        .profile-section {
+            background: linear-gradient(145deg, #e9f1e5, #d7e6d2);
+            border-color: #bdd2b8;
+        }
+        .profile-info-card, .pyramid-age {
+            background: linear-gradient(135deg, #d4e5cf, #c3d9bd);
+            color: #294b35;
+        }
+        .population-card.total {
+            background: linear-gradient(135deg, #194c32, #4b8c5b);
+        }
+        .leaflet-bar, .leaflet-control-layers {
+            border-color: #a9c3a5 !important;
+        }
+        .leaflet-control-zoom a {
+            background: #dcebd8 !important;
+            color: #194c32 !important;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #e7f0e2;
+        }
+        .popup-layer-title {
+            background: #cfe2ca;
+            color: #194c32;
+        }
+        .sidebar-footer {
+            color: #45644b;
+            border-top-color: #aec5a9;
+        }
+        #enterButton {
+            background: linear-gradient(135deg, #e4bd69, #c99345);
+            color: #203b2a;
+            box-shadow: 0 8px 22px rgba(10,35,21,.25);
+        }
+        #enterButton:hover {
+            background: linear-gradient(135deg, #f0d18a, #d7a653);
+            transform: translateY(-2px);
+        }
+        @media (max-width: 700px) {
+            #sidebar {
+                background: linear-gradient(180deg, #cbdcc8, #dce9d7);
+            }
+        }
+
     </style>
 </head>
 
