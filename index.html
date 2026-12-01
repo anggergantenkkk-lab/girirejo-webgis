@@ -524,6 +524,17 @@
         .measurement-row strong { color:#285438; text-align:right; }
         .draw-hint { font-size:11px; color:#777; line-height:1.5; margin-top:10px; }
 
+        /* KURSOR TETAP DALAM MODE DIGITASI SELAMA ALAT GAMBAR AKTIF */
+        #map.digitasi-cursor-active,
+        #map.digitasi-cursor-active.leaflet-container,
+        #map.digitasi-cursor-active .leaflet-interactive {
+            cursor: crosshair !important;
+        }
+        #map.digitasi-cursor-active.leaflet-grab,
+        #map.digitasi-cursor-active.leaflet-grabbing {
+            cursor: crosshair !important;
+        }
+
         /* =====================================
            PANEL PROFIL WILAYAH
         ===================================== */
@@ -3844,6 +3855,13 @@
                 suppressPopupUntil = Date.now() + 500;
                 updateDigitasiObjectCount();
                 showMeasurement(rectangle);
+                // Aktifkan lagi Rectangle supaya digitasi dapat dilanjutkan
+                // tanpa harus memilih tombol Rectangle berulang kali.
+                setTimeout(function() {
+                    if (map.getContainer().classList.contains('digitasi-cursor-active')) {
+                        startRectangleDrawing();
+                    }
+                }, 120);
             };
 
             rectangleMoveHandler = function(event) {
@@ -3883,6 +3901,7 @@
             }
             if (rectangleClickHandler || rectangleMoveHandler) stopRectangleDrawing();
             isDrawingMode = true;
+            map.getContainer().classList.add('digitasi-cursor-active');
             const commonStyle = { shapeOptions: { color:'#d94b35', weight:3, fillColor:'#f0a34a', fillOpacity:0.18 } };
             if (type === 'polyline') {
                 activeDrawHandler = new L.Draw.Polyline(map, Object.assign({}, commonStyle, { metric:true, showLength:true }));
@@ -3942,13 +3961,26 @@
         });
 
         map.on(L.Draw.Event.CREATED, function(event) {
-            isDrawingMode = false;
-            // Abaikan event klik akhir yang mungkin ikut terpancar saat gambar selesai.
+            // Simpan hasil, tetapi pertahankan alat dan kursor digitasi agar pengguna
+            // dapat langsung menggambar objek berikutnya dengan bentuk yang sama.
+            isDrawingMode = true;
+            map.getContainer().classList.add('digitasi-cursor-active');
             suppressPopupUntil = Date.now() + 400;
             drawnItems.addLayer(event.layer);
             updateDigitasiObjectCount();
             event.layer.on('click', function(){ showMeasurement(event.layer); });
             showMeasurement(event.layer);
+
+            if (activeDrawHandler) {
+                const currentHandler = activeDrawHandler;
+                setTimeout(function() {
+                    if (activeDrawHandler === currentHandler) {
+                        currentHandler.enable();
+                        isDrawingMode = true;
+                        map.getContainer().classList.add('digitasi-cursor-active');
+                    }
+                }, 120);
+            }
         });
         map.on(L.Draw.Event.EDITED, function(event) {
             event.layers.eachLayer(function(layer){ showMeasurement(layer); });
@@ -3972,6 +4004,8 @@
             updateDigitasiObjectCount();
             document.getElementById('measurementResult').textContent = 'Semua gambar telah dihapus.';
             if (activeDrawHandler) { activeDrawHandler.disable(); activeDrawHandler = null; }
+            isDrawingMode = false;
+            map.getContainer().classList.remove('digitasi-cursor-active');
         }
 
         // =========================================
