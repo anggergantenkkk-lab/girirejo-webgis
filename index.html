@@ -3101,7 +3101,7 @@
         // MEMBUAT TABEL SELURUH ATRIBUT
         // =========================================
 
-        function createFeaturePopup(layerTitle, feature, index) {
+        function createFeaturePopup(layerTitle, feature, index, clickedLatLng = null) {
 
             let html = "";
 
@@ -3137,6 +3137,36 @@
             }) && entries.some(function(entry) {
                 return normalizeField(entry[0]) === "luas";
             });
+
+            // Untuk Tutupan Lahan, hitung luas komponen polygon yang benar-benar diklik.
+            // Satu fitur MultiPolygon dapat berisi banyak polygon yang terpisah.
+            let landcoverPolygonArea = null;
+            let landcoverPolygonNumber = null;
+
+            if (hasLandcoverFields && feature.geometry && clickedLatLng) {
+                const clickedPoint = turf.point([
+                    clickedLatLng.lng,
+                    clickedLatLng.lat
+                ]);
+
+                if (feature.geometry.type === "Polygon") {
+                    const polygonFeature = turf.feature(feature.geometry);
+                    if (turf.booleanPointInPolygon(clickedPoint, polygonFeature)) {
+                        landcoverPolygonArea = turf.area(polygonFeature);
+                        landcoverPolygonNumber = 1;
+                    }
+                } else if (feature.geometry.type === "MultiPolygon") {
+                    feature.geometry.coordinates.some(function(polygonCoordinates, polygonIndex) {
+                        const polygonFeature = turf.polygon(polygonCoordinates);
+                        if (turf.booleanPointInPolygon(clickedPoint, polygonFeature)) {
+                            landcoverPolygonArea = turf.area(polygonFeature);
+                            landcoverPolygonNumber = polygonIndex + 1;
+                            return true;
+                        }
+                        return false;
+                    });
+                }
+            }
 
             if (hasZntFields) {
                 entries = entries.reduce(function(result, entry) {
@@ -3186,22 +3216,30 @@
                     let displayName = entry[0];
                     let displayValue = entry[1];
 
-                    if (normalizedName === "luasm2") return result;
+                    // Luas bawaan atribut dihilangkan karena merupakan akumulasi
+                    // seluruh komponen dalam satu fitur MultiPolygon.
+                    if (normalizedName === "luasm2" || normalizedName === "luasha") return result;
+
                     if (normalizedName === "pl") {
                         displayName = "Penggunaan Lahan";
                     } else if (normalizedName === "jenisbang") {
                         displayName = "Jenis Bangunan";
-                    } else if (normalizedName === "luasha" &&
-                               displayValue !== null &&
-                               displayValue !== undefined &&
-                               displayValue !== "" &&
-                               Number.isFinite(Number(displayValue))) {
-                        displayValue = Number(displayValue).toFixed(2);
                     }
 
                     result.push([displayName, displayValue]);
                     return result;
                 }, []);
+
+                // Luas yang ditampilkan hanya polygon yang terkena titik klik.
+                if (landcoverPolygonArea !== null) {
+                    entries.push([
+                        "Luas Polygon ke-" + landcoverPolygonNumber + " (m²)",
+                        landcoverPolygonArea.toLocaleString("id-ID", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        }) + " m²"
+                    ]);
+                }
             }
 
             if (entries.length === 0) {
@@ -3406,7 +3444,8 @@
                     html += createFeaturePopup(
                         layerTitles[key],
                         feature,
-                        featureIndex
+                        featureIndex,
+                        event.latlng
                     );
 
                 });
