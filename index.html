@@ -989,8 +989,18 @@
         .digitasi-static-value,.digitasi-count { min-height:36px; display:flex; align-items:center; padding:8px 10px; border:1px solid #e0e7ef; border-radius:6px; background:#f7f9fc; color:#31465f; font-size:12px; }
         .digitasi-select { width:100%; min-height:36px; border:1px solid #cbd6e3; border-radius:6px; background:#fff; padding:7px 9px; color:#263b52; font-size:12px; }
         .digitasi-shapes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-        .digitasi-shapes button,.digitasi-actions button { min-height:36px; border:1px solid #cbd8e8; border-radius:6px; background:#f5f8fc; color:#234b79; font-size:11px; font-weight:700; cursor:pointer; padding:6px 4px; }
+        .digitasi-shapes button,.digitasi-actions button { min-height:36px; border:1px solid #cbd8e8; border-radius:6px; background:#f5f8fc; color:#234b79; font-size:11px; font-weight:700; cursor:pointer; padding:6px 4px; transition:background .18s,border-color .18s,box-shadow .18s,transform .18s; }
         .digitasi-shapes button:hover,.digitasi-actions button:hover { background:#e6f0fc; }
+        /* Warna berbeda untuk setiap pilihan bentuk pada Digitasi & Download */
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(1) { background:#e5efff; border-color:#8fb5ed; color:#174d91; }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(2) { background:#e2f4e9; border-color:#8ac9a1; color:#17643a; }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(3) { background:#fff0d9; border-color:#e8bd75; color:#8a5100; }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(4) { background:#f1e8ff; border-color:#b69ae8; color:#6035a0; }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(1).is-selected { background:#245fa8; border-color:#174d91; color:#fff; box-shadow:0 0 0 2px rgba(36,95,168,.18); }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(2).is-selected { background:#23834d; border-color:#17643a; color:#fff; box-shadow:0 0 0 2px rgba(35,131,77,.18); }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(3).is-selected { background:#c47a16; border-color:#8a5100; color:#fff; box-shadow:0 0 0 2px rgba(196,122,22,.18); }
+        #digitasiDownloadPanel .digitasi-shapes button:nth-child(4).is-selected { background:#7448b8; border-color:#6035a0; color:#fff; box-shadow:0 0 0 2px rgba(116,72,184,.18); }
+        #digitasiDownloadPanel .digitasi-shapes button.is-selected { transform:translateY(-1px); }
         .digitasi-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
         .digitasi-actions .digitasi-danger { color:#a52b2b; border-color:#e8caca; background:#fff7f7; }
         .digitasi-count strong { color:#1457a6; font-size:16px; }
@@ -3828,6 +3838,13 @@
         }
 
         function startDrawing(type) {
+            // Tandai bentuk yang sedang dipilih agar terlihat jelas pada panel Digitasi & Download.
+            const shapeButtons = document.querySelectorAll('#digitasiDownloadPanel .digitasi-shapes button');
+            shapeButtons.forEach(button => {
+                const isSelected = button.getAttribute('onclick')?.includes("'" + type + "'");
+                button.classList.toggle('is-selected', !!isSelected);
+                button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            });
             if (activeDrawHandler) {
                 activeDrawHandler.disable();
                 activeDrawHandler = null;
